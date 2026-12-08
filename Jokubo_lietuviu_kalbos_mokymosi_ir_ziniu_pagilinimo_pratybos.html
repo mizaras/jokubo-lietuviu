@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jokūbo lietuvių kalbos mokymosi ir žinių pagilinimo pratybos</title>
+<style>
+:root{--ink:#243247;--muted:#64748b;--line:#dbe3ee;--bg:#f4f7fb;--blue:#2457c5;--green:#147d4b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#183b83,#3477d4);color:white;padding:28px 18px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}h1{font-size:clamp(25px,5vw,36px);margin:0 0 6px}header p{margin:0;color:#e7efff}
+main{padding:22px 0 48px}.panel,.q{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 8px #152b4b0a}
+.progress{height:9px;background:#e8edf5;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:#1c9a63;transition:width .2s}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.tabs button,.btn{border:0;border-radius:10px;padding:10px 14px;background:#e8eef9;color:#21427e;font-weight:650;cursor:pointer}.tabs button.active,.btn.primary{background:var(--blue);color:white}.btn:disabled{opacity:.45;cursor:not-allowed}
+h2{font-size:22px;margin:4px 0 12px}h3{font-size:17px;margin:0 0 10px}.q{padding:16px}.qnum{font-size:12px;color:var(--muted);font-weight:750;letter-spacing:.05em;text-transform:uppercase}
+label.option{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:7px 0;cursor:pointer}
+input[type=text],select{width:100%;max-width:520px;padding:11px 12px;border:1px solid #bdc9d9;border-radius:9px;font:inherit;background:white}
+.small{font-size:13px;color:var(--muted)}.feedback{margin-top:8px;font-size:14px}.good{color:var(--green)}.bad{color:var(--red)}
+.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0}.result{text-align:center;background:#f0f7f3;border:1px solid #cce7d7;border-radius:14px;padding:18px}.score{font-size:54px;font-weight:800;color:#147d4b;line-height:1.2}
+table{border-collapse:collapse;width:100%;margin-top:8px}td,th{border:1px solid var(--line);padding:8px;text-align:left}th{background:#f3f6fa}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media print{body{background:white}.tabs,.actions,header p{display:none}.panel,.q{box-shadow:none;break-inside:avoid}}
+
+.drag-bank,.drop-zone{border:1px dashed #9aaec8;border-radius:14px;padding:12px;margin:12px 0;background:#f8fbff}
+.drag-cards,.placed-cards{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:42px}
+.word-card{background:#fff;border:1px solid #9db4d4;border-radius:10px;padding:9px 14px;font-weight:700;box-shadow:0 2px 5px #1e3a5f12;cursor:grab;user-select:none}
+.word-card:active{cursor:grabbing}.word-card.placed{background:#eef5ff}
+.drag-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.drop-zone{min-height:145px}.drop-zone strong,.drag-bank strong{display:block}
+@media(max-width:600px){.drag-columns{grid-template-columns:1fr}}
+
+.memory-table{background:#fffdf3;border:1px solid #eadca5;border-radius:12px;padding:12px;margin:12px 0}
+.memory-table table{width:100%;border-collapse:collapse;font-size:14px}
+.memory-table th,.memory-table td{border:1px solid #e6dfc5;padding:8px;text-align:left;vertical-align:top}
+.memory-table th{background:#f7f0d7}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Jokūbo lietuvių kalbos mokymosi ir žinių pagilinimo pratybos</h1><p>5 klasė · Mokausi, kartojuosi ir pasitikrinu</p></div></header>
+<main class="wrap">
+<section class="panel">
+ <h2>Savarankiškas darbas</h2>
+ <p>Atlik užduotis keturiomis temomis. Naudosi skirtingus būdus: rašysi atsakymus, pasirinksi, pažymėsi kelis variantus ir pildysi gramatikos lentelę. Pabaigoje gausi rezultatą ir galėsi peržiūrėti klaidas.</p>
+ <div style="display:flex;justify-content:space-between;gap:12px"><strong>Tavo pažanga</strong><strong id="progressText">0 / 0</strong></div>
+ <div class="progress"><div class="bar" id="progressBar"></div></div>
+ <div class="small" style="margin-top:8px">Atsakymai tikrinami šiame įrenginyje. Duomenys niekur nesiunčiami.</div>
+</section>
+<nav class="tabs" id="tabs"></nav>
+<div id="content"></div>
+<div class="actions">
+ <button class="btn" id="prev">← Ankstesnė tema</button>
+ <button class="btn primary" id="next">Kita tema →</button>
+ <button class="btn primary" id="finish" style="display:none">Baigti ir gauti pažymį</button>
+</div>
+<section id="results" class="panel" hidden></section>
+</main>
+<footer>5 klasės lietuvių kalbos savarankiško mokymosi pratybos</footer>
+<script>
+const templates=[
+{title:"1. Fonetika",items:[
+{type:"text",q:"Suskirstyk žodžius skiemenimis: KNYGA.",a:"kny-ga",hint:"Tark žodį dalimis: kny – ga."},
+{type:"text",q:"Suskirstyk žodžius skiemenimis: LIETUVA.",a:"lie-tu-va",hint:"Žodyje yra trys skiemenys."},
+{type:"text",q:"Suskirstyk žodžius skiemenimis: PAVASARIS.",a:"pa-va-sa-ris",hint:"Žodyje yra keturi skiemenys."},
+{type:"multi",q:"Pažymėk žodžius, kuriuose yra dvibalsis.",opts:["laivas","namas","duona","kėdė","peilis","vilkas","puikus"],a:["laivas","duona","peilis","puikus"],hint:"Dvibalsiai: ai, au, ei, ui, ie, uo."},
+{type:"multi",q:"Pažymėk žodžius, kuriuose yra mišrusis dvigarsis.",opts:["rankas","vilkas","keltas","saulė","kampas","mama"],a:["rankas","vilkas","keltas","kampas"],hint:"Mišrieji dvigarsiai sudaryti iš balsio ir l, m, n arba r."},
+{type:"drag",q:"Nutempk kiekvieną žodžio kortelę į tinkamą grafą: „Dvibalsiai“ arba „Mišrieji dvigarsiai“. Kiekvieną kortelę galima nutempti pele.",cards:[
+["laivas","dvibalsiai"],["duona","dvibalsiai"],["peilis","dvibalsiai"],["puikus","dvibalsiai"],["pienas","dvibalsiai"],
+["rankas","misrieji"],["kampas","misrieji"],["keltas","misrieji"],["linksmas","misrieji"],["turgus","misrieji"]
+],hint:"Dvibalsiai: ai, au, ei, ui, ie, uo. Mišrieji dvigarsiai: balsis + l, m, n arba r."},
+{type:"drag",q:"Priebalsių supanašėjimas. Nutempk kiekvieną žodžio kortelę į tinkamą grafą: suduslėjimas, suskardėjimas arba susiliejimas. Atkreipk dėmesį į greta esančius priebalsius.",cards:[
+["dirbti","sudusle"],["bėgti","sudusle"],["užkasti","sudusle"],
+["išbėgo","suskarde"],["išgirdo","suskarde"],["atbėgo","suskarde"],["apgavo","suskarde"],
+["iššoko","susiliejo"],["iššaukė","susiliejo"],["užžėlė","susiliejo"]
+],hint:"Suduslėjimas – skardusis priebalsis prieš duslųjį tariamas dusliai; suskardėjimas – duslusis prieš skardųjį tariamas skardžiai; susiliejimas – du vienodi greta esantys priebalsiai tariami kaip vienas ilgesnis garsas."},
+{type:"text",q:"Kiek raidžių ir garsų turi žodis MAMA? Atsakymą įrašyk tokiu formatu: „7 raidės, 6 garsai“.",a:"4 raidės, 4 garsai",hint:"Suskaičiuok raides ir atskirai garsus. Pavyzdyje pateikti skaičiai nėra atsakymas."},
+{type:"text",q:"Kiek raidžių ir garsų turi žodis KNYGA? Atsakymą įrašyk tokiu formatu: „7 raidės, 6 garsai“.",a:"5 raidės, 5 garsai",hint:"Suskaičiuok raides ir garsus atskirai."},
+{type:"choice",q:"Kas yra dvibalsis?",opts:["Du priebalsiai greta","Du balsiai, tariami viename skiemenyje","Balsis ir priebalsis"],a:1,hint:"Pavyzdžiai: ai, au, ie, uo."},
+{type:"choice",q:"Kas vyksta tariant žodį DIRBTI (b prieš t)?",opts:["Priebalsių suduslėjimas","Priebalsių suskardėjimas","Priebalsių susiliejimas"],a:0,hint:"Skardusis b prieš duslųjį t tariamas dusliau."},
+{type:"choice",q:"Kas vyksta tariant žodį IŠBĖGO (š prieš skardų b)?",opts:["Suduslėjimas","Suskardėjimas","Skiemenų trumpėjimas"],a:1,hint:"Duslusis priebalsis prieš skardųjį gali suskardėti."},
+{type:"choice",q:"Kas nutinka, kai susiduria du vienodi priebalsiai, kaip žodyje IŠŠOKO?",opts:["Jie išnyksta","Jie susilieja tariant","Vienas tampa balsiu"],a:1,hint:"Vienodi priebalsiai tariami kaip vienas ilgesnis garsas."}
+]},
+{title:"2. Žodžio sandara",items:[
+{type:"text",q:"Parašyk žodžio MIŠKININKAS šaknį.",a:"mišk",hint:"Šaknis bendra giminiškiems žodžiams: miškas, miškelis."},
+{type:"text",q:"Parašyk žodžio NAMELIS šaknį.",a:"nam",hint:"Rask bendrą dalį žodžiuose namas, namelis."},
+{type:"choice",q:"Koks yra žodžio NUPIEŠĖ priešdėlis?",opts:["nu-","pieš-","-ė"],a:0,hint:"Priešdėlis yra prieš šaknį."},
+{type:"choice",q:"Kokia yra žodžio NAMELIS priesaga?",opts:["nam-","-el-","-is"],a:1,hint:"Priesaga eina po šaknies ir prieš galūnę."},
+{type:"text",q:"Įrašyk žodžio NAMELIS kamieną (be galūnės).",a:"namel",hint:"Kamienas – žodžio dalis be galūnės."},
+{type:"choice",q:"Kuri žodžio dalis yra pagrindinė giminiškiems žodžiams?",opts:["Priešdėlis","Šaknis","Galūnė"],a:1,hint:"Ji išlieka žodžiuose miškas, miškelis, miškininkas."},
+{type:"text",q:"Sudaryk sudurtinį žodį: SAULĖ + GRĄŽA.",a:"saulėgrąža",hint:"Sujunk abi šaknis į vieną žodį."},
+{type:"text",q:"Sudaryk sudurtinį žodį: ŽEMĖ + DIRBYS.",a:"žemdirbys",hint:"Pradžioje žem-, po to -dirbys."},
+{type:"multi",q:"Pažymėk žodžius, kurie yra sudurtiniai.",opts:["saulėgrąža","namelis","žemdirbys","medkirtis","gėlytė"],a:["saulėgrąža","žemdirbys","medkirtis"],hint:"Sudurtinis žodis sudarytas iš dviejų šaknų."}
+]},
+{title:"3. Kalbos dalys ir gramatika",items:[
+{type:"choice",q:"Kuri kalbos dalis atsako į klausimą KAS? KAS YRA?",opts:["Daiktavardis","Būdvardis","Veiksmažodis"],a:0,hint:"Pavyzdžiai: knyga, stalas, mokinys."},
+{type:"choice",q:"Kuri kalbos dalis atsako į klausimus KOKS? KOKIA?",opts:["Daiktavardis","Būdvardis","Veiksmažodis"],a:1,hint:"Pavyzdžiai: gražus, žalia, aukštas."},
+{type:"multi",q:"Pažymėk visus veiksmažodžius.",opts:["bėga","gražus","skaito","žaidžia","knyga","dainuoja"],a:["bėga","skaito","žaidžia","dainuoja"],hint:"Veiksmažodis reiškia veiksmą."},
+{type:"multi",q:"Pažymėk visus daiktavardžius.",opts:["mokykla","greitai","stalas","žalias","mergaitė","bėga"],a:["mokykla","stalas","mergaitė"],hint:"Daiktavardis pavadina daiktą, asmenį ar reiškinį."},
+{type:"text",q:"Įrašyk visą tinkamą žodį: GRAŽ__ GĖLĖ.",a:"graži",hint:"Gėlė yra moteriškosios giminės, vienaskaitos."},
+{type:"text",q:"Įrašyk visą tinkamą žodį: MAŽ__ BERNIUKAS.",a:"mažas",hint:"Berniukas yra vyriškosios giminės, vienaskaitos."},
+{type:"text",q:"Įrašyk visą tinkamą žodį: ŽALI__ MEDŽIAI.",a:"žali",hint:"Medžiai – vyriškoji giminė, daugiskaita."},
+{type:"text",q:"Įrašyk visą tinkamą žodį: ĮDOM__ KNYGA.",a:"įdomi",hint:"Knyga – moteriškoji giminė, vienaskaita."},
+{type:"choice",q:"Kokiu linksniu atsakoma į klausimą KAM?",opts:["Vardininku","Kilmininku","Naudininku","Galininku"],a:2,hint:"Pavyzdys: kam? berniukui."},
+{type:"choice",q:"Kokiu linksniu atsakoma į klausimą KO?",opts:["Vardininku","Kilmininku","Naudininku","Įnagininku"],a:1,hint:"Pavyzdys: ko? pieštuko."},
+{type:"choice",q:"Kokiu linksniu pavartotas žodis KIEME sakinyje „Vaikai žaidžia kieme“?",opts:["Vardininku","Galininku","Vietininku","Įnagininku"],a:2,hint:"Vietininkas atsako į klausimą kur?"},
+{type:"choice",q:"Kokiu linksniu pavartotas žodis DRAUGU sakinyje „Didžiuojuosi draugu“?",opts:["Kilmininku","Naudininku","Galininku","Įnagininku"],a:3,hint:"Įnagininkas atsako į klausimą kuo?"},
+{type:"table",q:"Užpildyk gramatinių požymių lentelę. Pasirink žodžio kalbos dalį, giminę ir skaičių.",rows:[["stalas","Daiktavardis","Vyriškoji","Vienaskaita"],["graži","Būdvardis","Moteriškoji","Vienaskaita"],["vaikai","Daiktavardis","Vyriškoji","Daugiskaita"],["mėlynas","Būdvardis","Vyriškoji","Vienaskaita"]],hint:"Veiksmažodžiams giminė ir skaičius šioje lentelėje netaikomi."}
+]},
+{title:"4. Baigiamasis pasitikrinimas",items:[
+{type:"text",q:"Suskirstyk žodį KOMPIUTERIS skiemenimis.",a:"kom-piu-te-ris",hint:"Žodyje yra keturi skiemenys."},
+{type:"choice",q:"Kuris žodis turi mišrųjį dvigarsį?",opts:["Kaimas","Kampas","Duona"],a:1,hint:"Ieškok balsio ir l, m, n arba r junginio."},
+{type:"text",q:"Parašyk žodžio MIŠKININKAS šaknį.",a:"mišk",hint:"Rask giminiškų žodžių bendrą dalį."},
+{type:"choice",q:"Kokia kalbos dalis yra žodis LINKSMai?",opts:["Daiktavardis","Būdvardis","Prieveiksmis","Veiksmažodis"],a:2,hint:"Prieveiksmis dažnai atsako į klausimą kaip?"},
+{type:"multi",q:"Pažymėk visus būdvardžius.",opts:["aukštas","bėga","žalias","namas","linksma"],a:["aukštas","žalias","linksma"],hint:"Būdvardžiai nusako daikto ypatybę."}
+]}
+];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const variants={
+ syllables:[
+  {q:"Suskirstyk žodį OBELIS skiemenimis.",a:"o-be-lis",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį MOKYKLA skiemenimis.",a:"mo-ky-kla",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį KOMPIUTERIS skiemenimis.",a:"kom-piu-te-ris",hint:"Žodyje yra keturi skiemenys."},
+  {q:"Suskirstyk žodį TELEVIZORIUS skiemenimis.",a:"te-le-vi-zo-rius",hint:"Tark žodį dalimis, išgirsi penkis skiemenis."},
+  {q:"Suskirstyk žodį AGURKAS skiemenimis.",a:"a-gur-kas",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį VOVERĖ skiemenimis.",a:"vo-ve-rė",hint:"Žodyje yra trys skiemenys."}
+ ], roots:[
+  {q:"Parašyk žodžio SODININKAS šaknį.",a:"sod",hint:"Palygink: sodas, sodelis, sodininkas."},
+  {q:"Parašyk žodžio ŽVEJYS šaknį.",a:"žvej",hint:"Palygink: žvejas, žvejyba."},
+  {q:"Parašyk žodžio KELIAUTOJAS šaknį.",a:"kel",hint:"Palygink: kelias, keliauti, keliautojas."},
+  {q:"Parašyk žodžio GĖLININKAS šaknį.",a:"gėl",hint:"Palygink: gėlė, gėlynas, gėlininkas."},
+  {q:"Parašyk žodžio DUONKEPYS šaknį (pirmąją).",a:"duon",hint:"Pirmoji šaknis siejama su žodžiu duona."}
+ ],
+ suffix:[
+  {q:"Kokia yra žodžio GĖLYTĖ priesaga?",opts:["gėl-","-yt-","-ė"],a:1,hint:"Priesaga eina po šaknies."},
+  {q:"Kokia yra žodžio ŠUNELIS priesaga?",opts:["šun-","-el-","-is"],a:1,hint:"Priesaga eina po šaknies ir prieš galūnę."},
+  {q:"Kokia yra žodžio NAMUKAS priesaga?",opts:["nam-","-uk-","-as"],a:1,hint:"Ieškok dalies tarp šaknies ir galūnės."}
+ ],
+ inflections:[
+  {q:"Įrašyk visą tinkamą žodį: GRAŽ__ PUOKŠTĖ.",a:"graži",hint:"Puokštė – moteriškoji giminė, vienaskaita."},
+  {q:"Įrašyk visą tinkamą žodį: AUKŠT__ KALNAI.",a:"aukšti",hint:"Kalnai – vyriškoji giminė, daugiskaita."},
+  {q:"Įrašyk visą tinkamą žodį: ŠVIEŽ__ OBUOLYS.",a:"šviežias",hint:"Obuolys – vyriškoji giminė, vienaskaita."},
+  {q:"Įrašyk visą tinkamą žodį: MĖLYN__ JŪRA.",a:"mėlyna",hint:"Jūra – moteriškoji giminė, vienaskaita."},
+  {q:"Įrašyk visą tinkamą žodį: LINKSM__ VAIKAI.",a:"linksmi",hint:"Vaikai – vyriškoji giminė, daugiskaita."}
+ ],
+ cases:[
+  {q:"Kokiu linksniu pavartotas žodis MOKYKLOJE sakinyje „Pamokos vyksta mokykloje“?",opts:["Vardininku","Kilmininku","Vietininku","Įnagininku"],a:2,hint:"Klausk: kur?"},
+  {q:"Kokiu linksniu pavartotas žodis SESERIAI sakinyje „Parašiau sesei laišką“?",opts:["Vardininku","Naudininku","Galininku","Vietininku"],a:1,hint:"Klausk: kam?"},
+  {q:"Kokiu linksniu pavartotas žodis OBUOLIO sakinyje „Noriu obuolio“?",opts:["Vardininku","Kilmininku","Galininku","Įnagininku"],a:1,hint:"Klausk: ko?"},
+  {q:"Kokiu linksniu pavartotas žodis PIEŠTUKU sakinyje „Rašau pieštuku“?",opts:["Naudininku","Galininku","Įnagininku","Vietininku"],a:2,hint:"Klausk: kuo?"}
+ ]
+};
+function makeSections(){
+ const s=JSON.parse(JSON.stringify(templates));
+ const syll=pick(variants.syllables); s[0].items[0]={type:"text",...syll};
+ const root=pick(variants.roots); s[1].items[0]={type:"text",...root};
+ const suff=pick(variants.suffix); s[1].items[3]={type:"choice",...suff};
+ const inf=pick(variants.inflections); s[2].items[4]={type:"text",...inf};
+ const kase=pick(variants.cases); s[2].items[10]={type:"choice",...kase};
+ // Atsitiktinai parenkami ir nauji pratimai iš platesnių žodžių rinkinių.
+ return s;
+}
+let sections=makeSections();
+let section=0,answers={},submitted=false;
+const $=id=>document.getElementById(id);
+function key(si,qi,ri=""){return `${si}-${qi}${ri===""?"":"-"+ri}`}
+function norm(s){return String(s??"").toLocaleLowerCase("lt-LT").normalize("NFC").trim().replace(/[.!?]/g,"").replace(/\s+/g," ")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function label(t){return ({text:"Įrašymas",choice:"Pasirinkimas",multi:"Keli pasirinkimai",table:"Lentelė",drag:"Kortelių rūšiavimas"})[t]||t}
+function correct(q,si,qi){
+ if(q.type==="drag")return q.cards.every((c,i)=>(answers[key(si,qi,i)]||"")===c[1]);
+ if(q.type==="table")return q.rows.every((r,ri)=>r.slice(1).every((v,ci)=>answers[key(si,qi,ri)+"-"+ci]===v));
+ if(q.type==="text")return norm(answers[key(si,qi)])===norm(q.a);
+ if(q.type==="multi"){let v=answers[key(si,qi)]||[];return v.length===q.a.length&&q.a.every(x=>v.includes(x))}
+ return answers[key(si,qi)]===q.a;
+}
+function render(){
+ $("tabs").innerHTML=sections.map((s,i)=>`<button class="${i===section?'active':''}" data-s="${i}">${i+1}. tema</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{section=+b.dataset.s;render()});
+ let html=`<section class="panel"><h2>${sections[section].title}</h2><p class="small">Perskaityk užduotį ir atlik ją. Jei nežinai, pasinaudok užuomina.</p></section>`;
+ sections[section].items.forEach((q,qi)=>{
+ let k=key(section,qi),f=submitted?correct(q,section,qi):null;
+ html+=`<article class="q" data-qindex="${qi}"><div class="qnum">Užduotis ${qi+1} · ${label(q.type)}</div><h3>${q.q}</h3>`;
+ if(q.type==="text")html+=`<input type="text" data-key="${k}" value="${esc(answers[k]||"")}" placeholder="Įrašyk atsakymą..." ${submitted?'disabled':''}>`;
+ if(q.type==="choice")html+=q.opts.map((o,i)=>`<label class="option"><input type="radio" name="${k}" value="${i}" ${answers[k]===i?'checked':''} ${submitted?'disabled':''}>${esc(o)}</label>`).join("");
+ if(q.type==="multi")html+=q.opts.map(o=>`<label class="option"><input type="checkbox" data-multi="${k}" value="${esc(o)}" ${(answers[k]||[]).includes(o)?'checked':''} ${submitted?'disabled':''}>${esc(o)}</label>`).join("");
+ if(q.type==="drag"){
+ const zoneNames={dvibalsiai:"Dvibalsiai",misrieji:"Mišrieji dvigarsiai",sudusle:"Suduslėjimas",suskarde:"Suskardėjimas",susiliejo:"Susiliejimas"};
+ const zoneIds=[...new Set(q.cards.map(c=>c[1]))];
+ const placed={};zoneIds.forEach(z=>placed[z]=[]);
+ q.cards.forEach((c,i)=>{const zone=answers[k+"-"+i];if(placed[zone])placed[zone].push({word:c[0],i});});
+ if(zoneIds.includes("sudusle")) html+=`<div class="memory-table"><strong>Atmintinė: kada priebalsiai supanašėja?</strong><div style="overflow-x:auto"><table><thead><tr><th>Reiškinys</th><th>Kada vyksta?</th><th>Pavyzdys</th><th>Prisimink</th></tr></thead><tbody>
+ <tr><td><strong>Suduslėjimas</strong></td><td>Skardusis priebalsis atsiduria prieš duslųjį.</td><td><strong>dirbti</strong> – b prieš t</td><td>Skardusis tampa duslus.</td></tr>
+ <tr><td><strong>Suskardėjimas</strong></td><td>Duslusis priebalsis atsiduria prieš skardųjį.</td><td><strong>išbėgo</strong> – š prieš b</td><td>Duslusis tampa skardus.</td></tr>
+ <tr><td><strong>Susiliejimas</strong></td><td>Greta susiduria du vienodi priebalsiai.</td><td><strong>iššoko</strong> – š + š</td><td>Tariamas vienas ilgesnis priebalsis.</td></tr>
+ </tbody></table></div><p class="small">Patarimas: pirmiausia surask du greta esančius priebalsius ir patikrink, ar jie skardūs, duslūs, ar vienodi.</p></div>`;
+ html+=`<div class="drag-bank" data-bank="1"><strong>Žodžių kortelės</strong><div class="drag-cards">${q.cards.map((c,i)=>answers[k+"-"+i]?"":`<div class="word-card" draggable="true" data-card="${i}">${esc(c[0])}</div>`).join("")}</div></div>
+ <div class="drag-columns">${zoneIds.map(id=>`<div class="drop-zone" data-zone="${id}"><strong>${zoneNames[id]||id}</strong><div class="placed-cards">${placed[id].map(x=>`<div class="word-card placed" draggable="${submitted?'false':'true'}" data-card="${x.i}">${esc(x.word)}</div>`).join("")}</div></div>`).join("")}</div>
+ <button type="button" class="btn" data-reset-drag="${k}" ${submitted?'disabled':''}>Grąžinti visas korteles</button>`;
+ }
+ if(q.type==="table"){
+ html+=`<div style="overflow-x:auto"><table><thead><tr><th>Žodis</th><th>Kalbos dalis</th><th>Giminė</th><th>Skaičius</th></tr></thead><tbody>`;
+ q.rows.forEach((r,ri)=>{html+=`<tr><td>${r[0]}</td>${[["Daiktavardis","Būdvardis"],["Vyriškoji","Moteriškoji"],["Vienaskaita","Daugiskaita"]].map((opts,ci)=>{let kk=k+"-"+ri+"-"+ci;return `<td><select data-key="${kk}" ${submitted?'disabled':''}><option value="">Pasirink</option>${opts.map(o=>`<option ${answers[kk]===o?'selected':''}>${o}</option>`).join("")}</select></td>`}).join("")}</tr>`});
+ html+="</tbody></table></div>";
+ }
+ html+=`<details style="margin-top:10px"><summary class="small">Parodyti užuominą</summary><p class="small">${q.hint}</p></details>`;
+ if(submitted){html+=`<div class="feedback ${f?'good':'bad'}">${f?'Teisingai!':'Dar reikia pasikartoti.'}${!f?` <span class="small">Teisingas atsakymas: ${q.type==='text'?esc(q.a):q.type==='multi'?esc(q.a.join(', ')):q.type==='choice'?esc(q.opts[q.a]):q.type==='table'?'Peržiūrėk teisingus požymius užuominoje.':q.type==='drag'?esc(q.cards.map(c=>c[0]+' – '+({sudusle:'suduslėjimas',suskarde:'suskardėjimas',susiliejo:'susiliejimas',dvibalsiai:'dvibalsiai',misrieji:'mišrieji dvigarsiai'}[c[1]])).join('; ')):''}</span>`:''}</div>`}
+ html+="</article>";
+ });
+ $("content").innerHTML=html;
+ $("content").querySelectorAll("[data-card]").forEach(card=>{
+   card.addEventListener("dragstart",e=>{if(submitted)return;e.dataTransfer.setData("text/plain",card.dataset.card);});
+ });
+ $("content").querySelectorAll("[data-zone]").forEach(zone=>{
+   zone.addEventListener("dragover",e=>{if(!submitted)e.preventDefault();});
+   zone.addEventListener("drop",e=>{if(submitted)return;e.preventDefault();const i=Number(e.dataTransfer.getData("text/plain"));if(Number.isInteger(i)){answers[key(section,Number(e.target.closest(".q")?.dataset.qindex))+"-"+i]=zone.dataset.zone;render();}});
+ });
+ $("content").querySelectorAll("[data-bank]").forEach(bank=>{
+   bank.addEventListener("dragover",e=>{if(!submitted)e.preventDefault();});
+   bank.addEventListener("drop",e=>{if(submitted)return;e.preventDefault();const i=Number(e.dataTransfer.getData("text/plain"));if(Number.isInteger(i)){delete answers[key(section,Number(e.target.closest(".q")?.dataset.qindex))+"-"+i];render();}});
+ });
+ $("content").querySelectorAll("[data-reset-drag]").forEach(btn=>btn.addEventListener("click",()=>{const prefix=btn.dataset.resetDrag+"-";Object.keys(answers).filter(x=>x.startsWith(prefix)).forEach(x=>delete answers[x]);render();}));
+ $("content").querySelectorAll("input[type=text],select").forEach(el=>el.addEventListener("input",()=>{answers[el.dataset.key]=el.value;updateProgress()}));
+ $("content").querySelectorAll("input[type=radio]").forEach(el=>el.addEventListener("change",()=>{answers[el.name]=+el.value;updateProgress()}));
+ $("content").querySelectorAll("[data-multi]").forEach(el=>el.addEventListener("change",()=>{let k=el.dataset.multi,v=answers[k]||[];answers[k]=el.checked?[...v,el.value]:v.filter(x=>x!==el.value);updateProgress()}));
+ $("prev").disabled=section===0;
+ $("next").style.display=section===3?"none":"inline-block";
+ $("finish").style.display=section===3&&!submitted?"inline-block":"none";
+ $("next").onclick=()=>{section=Math.min(3,section+1);render();window.scrollTo(0,0)};
+ $("prev").onclick=()=>{section=Math.max(0,section-1);render();window.scrollTo(0,0)};
+ $("finish").onclick=finish;
+ updateProgress();
+}
+function label(t){return {text:"Įrašymas",choice:"Pasirinkimas",multi:"Pažymėk kelis",table:"Lentelė"}[t]}
+function totals(){
+ let total=0,got=0,filled=0;
+ sections.forEach((s,si)=>s.items.forEach((q,qi)=>{
+ if(q.type==="table"){q.rows.forEach((r,ri)=>r.slice(1).forEach((v,ci)=>{total++;let x=answers[key(si,qi,ri)+"-"+ci];if(x)filled++;if(x===v)got++}))}
+ else{total++;let x=answers[key(si,qi)];if(q.type==="text"?String(x||"").trim():q.type==="multi"?(x||[]).length>0:x!==undefined)filled++;if(correct(q,si,qi))got++}
+ }));
+ return {total,got,filled};
+}
+function updateProgress(){let t=totals();$("progressText").textContent=`${t.filled} / ${t.total}`;$("progressBar").style.width=(t.filled/t.total*100)+"%"}
+function answerText(q,si,qi){
+ if(q.type==="table")return q.rows.map(r=>r[0]+": "+r.slice(1).join(", ")).join("; ");
+ if(q.type==="text")return q.a;
+ if(q.type==="multi")return q.a.join(", ");
+ return q.opts[q.a];
+}
+function userText(q,si,qi){
+ let v=answers[key(si,qi)];
+ if(q.type==="table")return q.rows.map((r,ri)=>r[0]+": "+r.slice(1).map((_,ci)=>answers[key(si,qi,ri)+"-"+ci]||"—").join(", ")).join("; ");
+ if(q.type==="choice")return v===undefined?"—":q.opts[v];
+ if(q.type==="multi")return (v||[]).join(", ")||"—";
+ return v||"—";
+}
+function answerText(q,si,qi){
+ if(q.type==="table")return q.rows.map((r,ri)=>r[0]+": "+r.slice(1).map((v,ci)=>{let actual=answers[key(si,qi,ri)+"-"+ci]||"nepasirinkta";return actual===v?v:`${actual} → ${v}`}).join(", ")).join("; ");
+ if(q.type==="text")return q.a;
+ if(q.type==="multi")return q.a.join(", ");
+ return q.opts[q.a];
+}
+function wrongAnswersHtml(){
+ let out=[];
+ sections.forEach((s,si)=>s.items.forEach((q,qi)=>{
+ if(!correct(q,si,qi)){
+ const k=key(si,qi);
+ const user=q.type==="table"?"Žr. lentelės pataisymus":q.type==="multi"?(answers[k]||[]).join(", ")||"Nepasirinkta":q.type==="choice"?(q.opts[answers[k]]??"Nepasirinkta"):(answers[k]||"Neįrašyta");
+ out.push(`<article class="q"><div class="qnum">${esc(s.title)} · užduotis ${qi+1}</div><h3>${esc(q.q)}</h3><div class="bad">Tavo atsakymas: ${esc(user)}</div><div class="good">Teisingas atsakymas: ${esc(answerText(q,si,qi))}</div><button class="btn" data-review="${si}">Peržiūrėti temą</button></article>`);
+ }
+ }));
+ return out.length?`<h2 style="margin-top:24px">Klaidos ir teisingi atsakymai (${out.length})</h2><p>Čia iš karto matai, kur suklydai, ir gali grįžti į atitinkamą temą.</p>${out.join("")}`:`<p class="good"><strong>Puiku! Klaidų nėra.</strong></p>`;
+}
+function finish(){
+ let t=totals();if(t.filled<t.total){alert(`Dar liko ${t.total-t.filled} neužpildytų laukelių.`);return}
+ submitted=true;
+ let pct=t.got/t.total*100,grade=pct>=90?10:pct>=80?9:pct>=70?8:pct>=60?7:pct>=50?6:pct>=40?5:4;
+ $("results").hidden=false;
+ const mistakes=[];
+ sections.forEach((group,si)=>group.items.forEach((q,qi)=>{
+   if(!correct(q,si,qi))mistakes.push({si,qi,q});
+ }));
+ const mistakesHTML=mistakes.length?`<h3 style="margin-top:22px">Klaidos (${mistakes.length})</h3><p class="small">Žemiau iš karto matai, kur suklydai. Paspausk „Atverti užduotį“, kad ją peržiūrėtum.</p>`+
+ mistakes.map(({si,qi,q},i)=>`<article class="q" style="border-left:4px solid #b42318"><strong>${i+1}. ${esc(sections[si].title)} · ${qi+1} užduotis</strong><p>${esc(q.q)}</p><p class="bad"><strong>Tavo atsakymas:</strong> ${esc(userText(q,si,qi))}</p><p class="good"><strong>Teisingas atsakymas:</strong> ${esc(answerText(q,si,qi))}</p><button class="btn" data-goto="${si}">Atverti užduotį</button></article>`).join(""):`<p class="good"><strong>Visos užduotys atliktos teisingai!</strong></p>`;
+ $("results").innerHTML=`<div class="result"><h2>Tavo galutinis rezultatas</h2><div class="score">${grade}</div><h3>${t.got} iš ${t.total} taškų · ${Math.round(pct)} %</h3><p>${grade===10?'Nuostabu! Puikiai pasiruošei!':grade>=8?'Šaunu! Labai geros žinios!':grade>=6?'Gerai! Dar pasikartok sunkesnes temas.':grade>=5?'Patenkinamai. Reikia daugiau praktikos.':'Nenusimink – pakartok taisykles ir bandyk dar kartą!'}</p><p class="small">Mokomasis pažymys: 90–100 % – 10; 80–89 % – 9; 70–79 % – 8; 60–69 % – 7; 50–59 % – 6; 40–49 % – 5; mažiau – 4.</p><button class="btn primary" id="review">Peržiūrėti atsakymus</button> <button class="btn" id="restart">Pradėti iš naujo</button></div>${mistakesHTML}`;
+ $("results").querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{section=Number(b.dataset.goto);render();window.scrollTo(0,0)});
+ $("review").onclick=()=>{section=0;render();window.scrollTo(0,0)};
+ $("results").querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>{section=Number(b.dataset.review);render();window.scrollTo(0,0)});
+ $("restart").onclick=()=>{answers={};submitted=false;section=0;sections=makeSections();$("results").hidden=true;render();window.scrollTo(0,0)};
+ $("finish").style.display="none";render();$("results").scrollIntoView({behavior:"smooth"});
+}
+render();
+</script>
+</body></html>
