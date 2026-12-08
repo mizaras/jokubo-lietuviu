@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title>Jokūbo lietuvių kalbos mokymosi ir žinių pagilinimo pratybos</title>
 <style>
 :root{--ink:#17243a;--muted:#65748b;--line:#d5deeb;--bg:#eaf0f8;--blue:#5a35c9;--green:#13865b;--red:#b42318;--gold:#ffd34e;--navy:#101a35}
@@ -80,21 +83,41 @@ h1{letter-spacing:-.035em;font-weight:850}
 .bar{background:linear-gradient(90deg,#4b64c7,#4aa78a,#d6b45e)}
 .mission-chip{border-radius:7px;letter-spacing:.07em}
 .coach-message{border-radius:12px;transition:background .2s}
-#toastNotice{position:fixed;z-index:1000;top:18px;right:18px;width:min(360px,calc(100vw - 36px));padding:14px 16px;border-radius:14px;background:#172342;color:#fff;box-shadow:0 14px 40px #101a3540;border:1px solid #ffffff24;display:flex;gap:11px;align-items:flex-start;opacity:0;transform:translateY(-14px);pointer-events:none;transition:opacity .28s ease,transform .28s ease}
-#toastNotice.show{opacity:1;transform:translateY(0)}
-#toastNotice .toast-icon{font-size:22px;line-height:1.2}
-#toastNotice strong{display:block;color:#ffe18a;font-size:14px;margin-bottom:2px}
-#toastNotice span{display:block;color:#edf1ff;font-size:13px;line-height:1.4}
-#toastNotice.success{border-left:4px solid #54c69a}
-#toastNotice.info{border-left:4px solid #8e9df1}
-#toastNotice.warning{border-left:4px solid #e8b95a}
-@media(max-width:600px){#toastNotice{top:10px;right:10px;width:calc(100vw - 20px)}}
-@media(prefers-reduced-motion:reduce){#toastNotice,.bar{transition:none}}
+
+
+
+/* Šviesus, ramus Nunito stilius */
+:root{--ink:#293548;--muted:#69778b;--line:#e1e6ee;--bg:#f6f8fb}
+body{background:#f6f8fb;color:#293548;font-family:'Nunito',Arial,sans-serif;font-weight:400}
+header{background:#edf2fb;color:#26364f;border-bottom:3px solid #d9c58b}
+header p{color:#53647d}
+header .eyebrow{background:#fff;border:1px solid #dbe2ed;color:#53647d;font-weight:700}
+.panel,.q{background:#fff;border-color:#e1e6ee;box-shadow:0 2px 8px #25354a0a}
+.panel{border-top:3px solid #d9c58b}
+.q{border-left:3px solid #aebbd0}
+.tabs button,.btn{background:#edf1f6;color:#35445a;font-weight:700;box-shadow:0 2px 0 #dce2eb}
+.tabs button.active,.btn.primary{background:#536b96;color:#fff;box-shadow:0 2px 0 #405579}
+strong,b{font-weight:700;color:#293548}
+.q strong,.memory-table strong,.drop-zone strong,.drag-bank strong{
+  background:transparent;color:#293548;padding:0;border-radius:0;
+  text-decoration:none;font-weight:700
+}
+.word-card{font-weight:600;background:#f5f7fb;border-color:#cbd5e2;border-bottom:2px solid #aebbd0;box-shadow:none}
+.memory-table{background:#fffdf7;border-color:#eee4c9}
+.memory-table th{background:#f6f0df;color:#51472f}
+th{background:#f1f4f8}
+.sticky-status{background:rgba(255,255,255,.97);border-color:#e1e6ee}
+.hud-card{background:#f1f4f9;color:#35445a;border-color:#dfe5ee}
+.hud-card span{color:#64738a}
+.hud-card strong{color:#354f7c;background:transparent;text-decoration:none}
+.reward-box{background:#f1f4f9;color:#35445a;border:1px solid #dfe5ee}
+.reward-box strong{color:#354f7c;background:transparent;text-decoration:none}
+.coach-message{background:#f1f5fb;color:#40516d}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="eyebrow">⚡ Mokymosi iššūkis · 5 klasė</div><h1>Jokūbo lietuvių kalbos misija</h1><p class="hero-sub">Atlik užduotis, rink taškus ir kelk savo žinių lygį!</p></div></header>
-<div id="toastNotice" role="status" aria-live="polite"><div class="toast-icon" id="toastIcon">✦</div><div><strong id="toastTitle">Puikiai sekasi!</strong><span id="toastText">Tęsk – kiekvienas žingsnis svarbus.</span></div></div>
+
 <main class="wrap">
 <section class="panel">
  <div class="mission-strip"><span class="mission-chip gold">🏆 PAGRINDINĖ MISIJA</span><span class="mission-chip">🎯 4 TEMOS</span><span class="mission-chip">⚡ TAVO IŠŠŪKIS</span></div>
@@ -124,57 +147,47 @@ h1{letter-spacing:-.035em;font-weight:850}
 <footer>5 klasės lietuvių kalbos savarankiško mokymosi pratybos</footer>
 <script>
 const templates=[
-{title:"1. Fonetika ir garsų analizė",items:[
-{type:"text",q:"Suskirstyk žodį „NEPRIKLAUSOMYBĖ“ skiemenimis.",a:"ne-pri-klau-so-my-bė",hint:"Tark natūraliai ir kiekviename skiemenyje rask balsį."},
-{type:"text",q:"Suskirstyk žodį „BENDRADARBIAVIMAS“ skiemenimis.",a:"ben-dra-dar-bia-vi-mas",hint:"Atkreipk dėmesį į junginį „ia“."},
-{type:"text",q:"Suskirstyk žodį „PASLAPTINGIAUSIAS“ skiemenimis.",a:"pa-slap-tin-giau-sias",hint:"Žodyje yra penki skiemenys. Dvibalsiai gali priklausyti vienam skiemeniui."},
-{type:"multi",q:"Pažymėk visus žodžius, kuriuose yra dvibalsis.",opts:["kraštovaizdis","paukštininkas","atsakomybė","laiptai","bendruomenė","pasaulėžiūra","raudonas"],a:["kraštovaizdis","paukštininkas","laiptai","pasaulėžiūra","raudonas"],hint:"Ieškok ai, au, ei, ui, ie arba uo viename skiemenyje."},
+{title:"1. Fonetika: skiemenys, dvigarsiai ir garsai",items:[
+{type:"text",q:"Suskirstyk žodį „NEPRIKLAUSOMYBĖ“ skiemenimis.",a:"ne-pri-klau-so-my-bė",hint:"Tark žodį natūraliai ir kiekviename skiemenyje rask balsį."},
+{type:"text",q:"Suskirstyk žodį „BENDRADARBIAVIMAS“ skiemenimis.",a:"ben-dra-dar-bia-vi-mas",hint:"Atkreipk dėmesį į balsių junginį žodžio viduryje."},
+{type:"text",q:"Suskirstyk žodį „ĮSIPAREIGOJIMAS“ skiemenimis.",a:"į-si-pa-rei-go-ji-mas",hint:"Suskaičiuok balsių branduolius ir nepamiršk junginio „ei“."},
+{type:"text",q:"Suskirstyk žodį „KRAŠTOVAIZDIS“ skiemenimis.",a:"kraš-to-vai-zdis",hint:"Atkreipk dėmesį į dvibalsį „ai“."},
+{type:"multi",q:"Pažymėk visus žodžius, kuriuose yra dvibalsis.",opts:["kraštovaizdis","paukštininkas","atsakomybė","laiptai","bendruomenė","pasaulėžiūra","raudonas"],a:["kraštovaizdis","paukštininkas","laiptai","pasaulėžiūra"],hint:"Ieškok dviejų balsių junginio viename skiemenyje: ai, au, ei, ui, ie, uo."},
 {type:"multi",q:"Pažymėk visus žodžius, kuriuose yra mišrusis dvigarsis.",opts:["aplinkkelis","sklandumas","saulėgrąža","tarpininkas","keliautojas","konstrukcija","paukštis"],a:["aplinkkelis","sklandumas","tarpininkas","konstrukcija"],hint:"Mišrųjį dvigarsį sudaro balsis ir l, m, n arba r tame pačiame skiemenyje."},
-{type:"choice",q:"Kuris teiginys apie lietuvių kalbos dvibalsius teisingas?",opts:["Dvibalsį sudaro du balsiai viename skiemenyje.","Dvibalsį sudaro balsis ir priebalsis.","Dvibalsį visada sudaro trys raidės.","Dvibalsis gali būti tik žodžio pradžioje."],a:0,hint:"Pavyzdžiai: ai, au, ei, ui, ie, uo."},
-{type:"choice",q:"Kuris teiginys apie dvibalsį yra tiksliausias?",opts:["Jį visada sudaro du priebalsiai.","Jį sudaro du balsiai, tariami tame pačiame skiemenyje.","Jį sudaro balsis ir nosinis priebalsis.","Jis visada rašomas trimis raidėmis."],a:1,hint:"Pavyzdžiai: ai, au, ei, ui, ie, uo."},
-{type:"choice",q:"Koks priebalsių supanašėjimas girdimas tariant žodį „DIRBTI“ (b prieš t)?",opts:["Suduslėjimas","Suskardėjimas","Susiliejimas","Nėra supanašėjimo"],a:0,hint:"Skardusis b atsiduria prieš duslųjį t."},
-{type:"choice",q:"Kuris žodis yra tinkamas suskardėjimo pavyzdys?",opts:["dirbti","išbėgo","iššoko","rankose"],a:1,hint:"Duslusis priebalsis atsiduria prieš skardųjį."},
-{type:"choice",q:"Kuriame žodyje susiduria vienodi priebalsiai, kurie tariant susilieja?",opts:["išbėgo","dirbti","iššoko","paukštis"],a:2,hint:"Pažiūrėk į žodžio sandūrą: iš- + šoko."},
-{type:"text",q:"Sakinyje „Tamsiame miške tyliai šnarėjo lapai“ išrašyk žodį, kuriame yra mišrusis dvigarsis.",a:"tamsiame",hint:"Šiame žodyje pirmame skiemenyje balsis a eina prieš priebalsį m."}
+{type:"text",q:"Kiek raidžių ir garsų turi žodis „DŽIAUGSMAS“? Atsakyk: X raidžių, Y garsų.",a:"10 raidžių, 9 garsų",hint:"Raidžių junginys „dž“ žymi vieną priebalsio garsą."},
+{type:"text",q:"Kiek raidžių ir garsų turi žodis „ĄŽUOLAS“? Atsakyk: X raidžių, Y garsų.",a:"6 raidžių, 6 garsų",hint:"Nosinė raidė „ą“ žymi vieną ilgą balsio garsą."},
+{type:"drag",q:"Suskirstyk žodžius pagal tai, koks priebalsių supanašėjimas vyksta tariant.",cards:[["dirbti","sudusle"],["išbėgo","suskarde"],["iššoko","susiliejo"],["nešdavo","sudusle"],["užsuko","sudusle"],["išgirdo","suskarde"]],hint:"Suduslėjimas – skardusis prieš duslųjį; suskardėjimas – duslusis prieš skardųjį; susiliejimas – susiduria vienodi priebalsiai."}
 ]},
-{title:"2. Žodžio sandara ir daryba",items:[
-{type:"text",q:"Nurodyk žodžio „NEPRIKLAUSOMYBĖ“ šaknį.",a:"klaus",hint:"Palygink: klausti, klausimas, priklausyti, nepriklausomas."},
-{type:"text",q:"Nurodyk žodžio „MIŠKININKYSTĖ“ šaknį.",a:"mišk",hint:"Palygink giminiškus žodžius: miškas, miškelis, miškininkas."},
-{type:"choice",q:"Kuriame žodyje priešdėlis yra „nu-“?",opts:["nušvitimas","nulis","nuotaika","nuomonė"],a:0,hint:"Žodis sudarytas iš priešdėlio nu- ir šaknies švit-."},
-{type:"choice",q:"Kuriame žodyje priesaga yra „-inink-“?",opts:["miškininkas","miškingas","miškelis","miškas"],a:0,hint:"Priesaga eina po šaknies ir prieš galūnę."},
-{type:"text",q:"Įrašyk žodžio „KELIAUTOJAS“ kamieną (be galūnės).",a:"keliautoj",hint:"Pašalink tik galūnę „-as“."},
+{title:"2. Žodžio sandara: reikšminės dalys ir kamienas",items:[
+{type:"choice",q:"Kuriame variante teisingai pažymėta žodžio „NEPAPRASTAS“ sandara?",opts:["ne- + paprast- + -as","nep- + a + rast- + -as","ne- + pa- + prast- + -as","nepap- + rast- + -as"],a:0,hint:"Rask priešdėlį, šaknį ir galūnę."},
+{type:"text",q:"Parašyk žodžio „NEPRIKLAUSOMYBĖ“ šaknį.",a:"klaus",hint:"Palygink: klausti, klausimas, priklausyti."},
+{type:"text",q:"Parašyk žodžio „MIŠKININKAS“ šaknį.",a:"mišk",hint:"Palygink: miškas, miškelis, miškininkas."},
+{type:"choice",q:"Kuriame žodyje yra priesaga „-inink-“?",opts:["miškininkas","miškingas","miškelis","miškas"],a:0,hint:"Priesaga eina po šaknies ir prieš galūnę."},
+{type:"choice",q:"Kuris žodis turi priešdėlį „iš-“?",opts:["išradėjas","rašytojas","miškininkas","keliautojas"],a:0,hint:"Priešdėlis eina prieš šaknį."},
+{type:"text",q:"Įrašyk žodžio „KELIAUTOJAS“ kamieną (be galūnės).",a:"keliautoj",hint:"Pašalink galūnę „-as“."},
 {type:"choice",q:"Kuris žodis yra sudurtinis?",opts:["nepriklausomas","atsakingumas","geležinkelis","miškininkas"],a:2,hint:"Sudurtinis žodis turi dvi šaknis: gelež- ir keli-."},
-{type:"multi",q:"Pažymėk visus sudurtinius žodžius.",opts:["saulėgrąža","žemdirbys","nepaprastas","geležinkelis","miškininkas","medkirtis"],a:["saulėgrąža","žemdirbys","geležinkelis","medkirtis"],hint:"Ieškok dviejų šaknų. Priešdėlis ar priesaga savaime nereiškia, kad žodis sudurtinis."},
-{type:"choice",q:"Kuriame atsakyme žodžiai yra giminiški?",opts:["miškas – miškelis – miškininkas","stalas – stoti – stotelė","kelias – kelti – keleivis","saulė – sūrus – saulėtas"],a:0,hint:"Giminiški žodžiai turi bendrą šaknį ir susijusią reikšmę. Pasirink aiškiausią vienos šaknies šeimą."},
-{type:"text",q:"Sudaryk sudurtinį žodį iš žodžių „KNYGA“ ir „NEŠTI“ (daiktą ar priemonę reiškiantis žodis).",a:"knygnešys",hint:"Istorinis žodis, kuriuo vadinti žmonės, gabenantys lietuviškas knygas spaudos draudimo laikotarpiu."},
-{type:"choice",q:"Kuri žodžio „nepaprastai“ sandaros analizė teisinga?",opts:["ne- + paprast + -ai","nep- + a + prastai","ne- + pa + prast + -ai","nepap- + rast + -ai"],a:0,hint:"Atpažink neiginio priešdėlį, šaknį „paprast-“ ir prieveiksmio galūnę „-ai“."},
-{type:"text",q:"Parašyk žodžio „IŠRADĖJAS“ šaknį.",a:"rad",hint:"Palygink: rasti, radinys, išradimas, išradėjas."}
+{type:"text",q:"Sudaryk sudurtinį žodį iš žodžių „SAULĖ“ ir „GRĄŽA“.",a:"saulėgrąža",hint:"Sujunk abi šaknis į vieną žodį."},
+{type:"multi",q:"Pažymėk visus sudurtinius žodžius.",opts:["saulėgrąža","žemdirbys","nepaprastas","geležinkelis","miškininkas","medkirtis"],a:["saulėgrąža","žemdirbys","geležinkelis","medkirtis"],hint:"Sudurtinis žodis turi dvi šaknis; priešdėlis ar priesaga nėra antroji šaknis."}
 ]},
-{title:"3. Kalbos dalys, linksniai ir sakinio analizė",items:[
-{type:"choice",q:"Sakinyje „Nuoširdžiai nustebęs keliautojas ilgai stebėjo sidabrinę upę“ kuris žodis yra prieveiksmis?",opts:["nustebęs","keliautojas","ilgai","sidabrinę"],a:2,hint:"Prieveiksmis nusako veiksmo aplinkybę: kaip? kiek? kada? kur?"},
+{title:"3. Kalbos dalys: daiktavardžiai, būdvardžiai, veiksmažodžiai ir prieveiksmiai",items:[
+{type:"multi",q:"Pažymėk visus daiktavardžius sakinyje: „Smalsus tyrinėtojas užrašė atradimus savo dienoraštyje.“",opts:["smalsus","tyrinėtojas","užrašė","atradimus","savo","dienoraštyje"],a:["tyrinėtojas","atradimus","dienoraštyje"],hint:"Daiktavardžiai pavadina asmenis, daiktus, reiškinius ar sąvokas."},
 {type:"multi",q:"Pažymėk visus būdvardžius sakinyje: „Siaurame miško take augo aukšti, seni medžiai.“",opts:["siaurame","miško","take","augo","aukšti","seni","medžiai"],a:["siaurame","aukšti","seni"],hint:"Būdvardžiai apibūdina daiktavardžius ir atsako į klausimus koks? kokia?"},
-{type:"multi",q:"Pažymėk visus veiksmažodžius: „Saulei nusileidus, stovyklautojai užkūrė laužą ir pradėjo ruošti vakarienę.“",opts:["nusileidus","stovyklautojai","užkūrė","laužą","pradėjo","ruošti","vakarienę"],a:["užkūrė","pradėjo","ruošti"],hint:"Rask pagrindinius veiksmus. Dalyvinė forma „nusileidus“ šiame sakinyje atlieka aplinkybės funkciją."},
-{type:"choice",q:"Kokiu linksniu pavartotas žodis „BENDRUOMENEI“ sakinyje „Mokiniai padėjo bendruomenei“?",opts:["Kilmininku","Naudininku","Galininku","Įnagininku"],a:1,hint:"Klausk: kam padėjo?"},
-{type:"choice",q:"Kokiu linksniu pavartotas paryškintas žodis: „Mokytoja pasidžiaugė **mokinių darbais**“?",opts:["Kilmininku","Naudininku","Įnagininku","Vietininku"],a:2,hint:"Klausk: kuo pasidžiaugė?"},
-{type:"choice",q:"Kokiu linksniu pavartotas žodis „KNYGŲ“ sakinyje „Bibliotekoje trūko naujų knygų“?",opts:["Vardininku","Kilmininku","Galininku","Vietininku"],a:1,hint:"Klausk: ko trūko?"},
+{type:"multi",q:"Pažymėk visus veiksmažodžius: „Stovyklautojai užkūrė laužą ir pradėjo ruošti vakarienę.“",opts:["stovyklautojai","užkūrė","laužą","pradėjo","ruošti","vakarienę"],a:["užkūrė","pradėjo","ruošti"],hint:"Veiksmažodžiai reiškia veiksmą arba būseną. Bendratis taip pat yra veiksmažodžio forma."},
+{type:"multi",q:"Pažymėk visus prieveiksmius: „Keliautojai tyliai ir atsargiai leidosi žemyn.“",opts:["keliautojai","tyliai","atsargiai","leidosi","žemyn"],a:["tyliai","atsargiai","žemyn"],hint:"Prieveiksmiai dažnai atsako į klausimus kaip? kur? kada? kiek? ir nekaitomi gimine bei skaičiumi."},
+{type:"choice",q:"Kokia kalbos dalis yra žodis „KRUOPŠČIAI“ sakinyje „Ji kruopščiai atliko užduotį“?",opts:["Daiktavardis","Būdvardis","Veiksmažodis","Prieveiksmis"],a:3,hint:"Klausk: kaip ji atliko užduotį?"},
+{type:"choice",q:"Kokia kalbos dalis yra žodis „PERSKAITYTI“ sakinyje „Norėčiau perskaityti šią knygą“?",opts:["Daiktavardis","Būdvardis","Veiksmažodis","Prieveiksmis"],a:2,hint:"Tai bendratis – veiksmažodžio forma, atsakanti į klausimą ką veikti?"},
+{type:"choice",q:"Kokia kalbos dalis yra žodis „VAKAR“ sakinyje „Vakar grįžome vėlai“?",opts:["Daiktavardis","Būdvardis","Veiksmažodis","Prieveiksmis"],a:3,hint:"Žodis atsako į klausimą kada?"},
+{type:"table",q:"Užpildyk lentelę: nustatyk kalbos dalį, giminę ir skaičių. Jei požymis netaikomas, pasirink brūkšnelį (–).",rows:[["atsakomybė","Daiktavardis","Moteriškoji","Vienaskaita"],["įspūdingos","Būdvardis","Moteriškoji","Daugiskaita"],["įsipareigojimai","Daiktavardis","Vyriškoji","Daugiskaita"],["atsakingas","Būdvardis","Vyriškoji","Vienaskaita"],["tyrinėtojas","Daiktavardis","Vyriškoji","Vienaskaita"],["skaitė (vaikai skaitė)","Veiksmažodis","–","Daugiskaita"],["greitai","Prieveiksmis","–","–"],["atsargiai","Prieveiksmis","–","–"]],hint:"Daiktavardžiai ir būdvardžiai turi giminę bei skaičių. Veiksmažodžiai neturi giminės, o prieveiksmiai nekaitomi nei gimine, nei skaičiumi."}
+]},{title:"4. Gramatika: galūnės, derinimas ir linksniai",items:[
+{type:"text",q:"Įrašyk trūkstamą galūnę: „Miške augo aukšt___ eglės.“",a:"os",hint:"Eglės – moteriškoji giminė, daugiskaita, vardininkas."},
+{type:"text",q:"Įrašyk trūkstamą galūnę: „Mokiniai perskaitė įdom___ pasakojimus.“",a:"ius",hint:"Pasakojimus – vyriškoji giminė, daugiskaita, galininkas."},
 {type:"text",q:"Įrašyk tinkamą būdvardžio formą: „Mokiniai pasirinko (ATSAKINGAS) ______ sprendimus.“",a:"atsakingus",hint:"Ką pasirinko? Sprendimus – vyriškoji giminė, daugiskaita, galininkas."},
-{type:"text",q:"Įrašyk tinkamą būdvardžio formą: „Ant stalo gulėjo (SUNKUS) ______ užduotys.“",a:"sunkios",hint:"Užduotys – moteriškoji giminė, daugiskaita, vardininkas."},
-{type:"choice",q:"Kuris sakinys yra vientisinis?",opts:["Kai baigėsi lietus, vaikai išėjo į kiemą.","Saulė nusileido, o dangus nusidažė rausvai.","Tylus miškas pamažu budo.","Nors buvo vėlu, keliautojai tęsė žygį."],a:2,hint:"Vientisinis sakinys turi vieną gramatinį centrą."},
-{type:"choice",q:"Kuriame sakinyje kablelis padėtas teisingai?",opts:["Kai baigėsi pamoka mokiniai išėjo.","Kai baigėsi pamoka, mokiniai išėjo.","Kai, baigėsi pamoka mokiniai išėjo.","Kai baigėsi, pamoka mokiniai išėjo."],a:1,hint:"Šalutinis dėmuo, prasidedantis jungtuku „kai“, atskiriamas kableliu."},
-{type:"table",q:"Išanalizuok žodžius: nustatyk kalbos dalį, giminę ir skaičių.",rows:[["atsakomybė","Daiktavardis","Moteriškoji","Vienaskaita"],["įspūdingos","Būdvardis","Moteriškoji","Daugiskaita"],["įsipareigojimai","Daiktavardis","Vyriškoji","Daugiskaita"],["atsakingas","Būdvardis","Vyriškoji","Vienaskaita"]],hint:"Daiktavardis pavadina, būdvardis apibūdina. Giminę ir skaičių nustatyk pagal žodžio formą."}
-]},
-{title:"4. Konkursinis iššūkis – teksto suvokimas ir kalbos logika",items:[
-{type:"choice",q:"Perskaityk: „Nors dangus niaukėsi, žygeiviai nenutraukė kelionės, nes iki stovyklavietės buvo likę vos keli kilometrai.“ Kodėl žygeiviai tęsė kelionę?",opts:["Nes dangus pragiedrėjo.","Nes jie buvo netoli stovyklavietės.","Nes kelias tapo trumpesnis.","Nes pradėjo šviesti saulė."],a:1,hint:"Atsakymą pagrįsk paskutine sakinio dalimi."},
-{type:"choice",q:"Kuri patarlė geriausiai tinka situacijai: mokinys kasdien po truputį mokėsi ir galiausiai puikiai pasiruošė konkursui?",opts:["Skubos darbą velnias renka.","Lašas po lašo ir akmenį pratašo.","Nekask duobės kitam – pats įkrisi.","Vienas lauke – ne karys."],a:1,hint:"Ieškok patarlės apie nuoseklaus, atkaklaus darbo rezultatą."},
-{type:"choice",q:"Kuris žodis sakinyje „Jo atsakymas buvo taiklus“ yra artimiausias žodžio „taiklus“ reikšmei?",opts:["tikslus","garsus","greitas","mandagus"],a:0,hint:"Kuris žodis reiškia pataikantis į esmę, tiksliai parinktas?"},
-{type:"choice",q:"Kuris žodis yra priešingos reikšmės žodžiui „dosnus“?",opts:["šykštus","darbštus","drąsus","smalsus"],a:0,hint:"Pagalvok apie žmogų, kuris nenoriai dalijasi."},
-{type:"multi",q:"Perskaityk: „Rytą slėnį gaubė tirštas rūkas, tačiau virš kalvų jau kilo saulė.“ Pažymėk teisingus teiginius.",opts:["Sakinyje yra priešpriešą reiškiantis jungtukas.","Žodis „tirštas“ yra būdvardis.","Žodis „kilo“ yra daiktavardis.","Sakinyje pavartotas žodis, reiškiantis paros laiką."],a:["Sakinyje yra priešpriešą reiškiantis jungtukas.","Žodis „tirštas“ yra būdvardis.","Sakinyje pavartotas žodis, reiškiantis paros laiką."],hint:"Įvertink kiekvieną teiginį atskirai ir remkis sakinio žodžių reikšmėmis."},
-{type:"choice",q:"Kuriame variante visi žodžiai parašyti taisyklingai?",opts:["įpatingas, sąžiningas, iškarto","ypatingas, sąžiningas, iš karto","ypatingas, sažiningas, iškartto","įpatingas, sažiningas, iš karto"],a:1,hint:"Atkreipk dėmesį į y/į, ą ir junginio „iš karto“ rašybą."},
-{type:"choice",q:"Kuris sakinys turi perkeltinę reikšmę?",opts:["Už lango augo aukštas beržas.","Jo žodžiai įžiebė viltį.","Ant stalo gulėjo atversta knyga.","Upė tekėjo pro pievą."],a:1,hint:"Ar žodžiai iš tikrųjų gali uždegti ugnį, ar čia kalbama vaizdingai?"},
-{type:"text",q:"Pakeisk žodžių junginį „labai greitai“ vienu prieveiksmiu, išlaikydamas reikšmę.",a:"žaibiškai",hint:"Ieškok vaizdingo prieveiksmio, reiškiančio itin greitai."},
-{type:"choice",q:"Perskaityk: „Miglai išsisklaidžius, atsivėrė platus slėnis.“ Kuri žodžio „išsisklaidžius“ forma pavartota?",opts:["Bendratis","Dalyvis","Pusdalyvis","Padalyvis"],a:3,hint:"Forma baigiasi -ius ir nusako aplinkybę, susijusią su kitu veiksmu."},
-{type:"choice",q:"Kuris klausimas geriausiai padėtų nustatyti sakinio veiksnį?",opts:["Ką veikia?","Kas?","Koks?","Kur?"],a:1,hint:"Veiksnys paprastai atsako į klausimą kas?"},
-{type:"text",q:"Perskaityk: „Nedidelė klaida kartais išmoko daugiau nei lengva pergalė.“ Vienu žodžiu įvardyk pagrindinę mintį: ko gali suteikti klaida?",a:"patirties",hint:"Atsakymas turi nusakyti, ką žmogus įgyja iš nesėkmės."}
+{type:"text",q:"Įrašyk tinkamą būdvardžio formą: „Ant stalo gulėjo (SUNKUS) ______ knygos.“",a:"sunkios",hint:"Knygos – moteriškoji giminė, daugiskaita, vardininkas."},
+{type:"choice",q:"Kokiu linksniu pavartotas žodis „BENDRUOMENEI“ sakinyje „Mokiniai padėjo bendruomenei“?",opts:["Kilmininku","Naudininku","Galininku","Įnagininku"],a:1,hint:"Klausk: kam padėjo?"},
+{type:"choice",q:"Kokiu linksniu pavartotas žodis „KNYGŲ“ sakinyje „Bibliotekoje trūko naujų knygų“?",opts:["Vardininku","Kilmininku","Galininku","Vietininku"],a:1,hint:"Klausk: ko trūko?"},
+{type:"choice",q:"Kokiu linksniu pavartotas paryškintas junginys „ATSakingu SPRENDIMU“ sakinyje „Mokinys didžiavosi atsakingu sprendimu“?",opts:["Vardininku","Kilmininku","Naudininku","Įnagininku"],a:3,hint:"Klausk: kuo didžiavosi? Būdvardis ir daiktavardis turi derėti linksniu."},
+{type:"choice",q:"Kuris būdvardžio ir daiktavardžio junginys suderintas taisyklingai?",opts:["aukštas eglės","aukšta medis","aukšti medžiai","aukštą medžiai"],a:2,hint:"Būdvardis derinamas su daiktavardžiu gimine, skaičiumi ir linksniu."},
+{type:"table",q:"Užpildyk lentelę: nustatyk paryškintų žodžių kalbos dalį, giminę ir skaičių.",rows:[["aukštos","Būdvardis","Moteriškoji","Daugiskaita"],["eglės","Daiktavardis","Moteriškoji","Daugiskaita"],["atsakingu","Būdvardis","Vyriškoji","Vienaskaita"],["sprendimu","Daiktavardis","Vyriškoji","Vienaskaita"]],hint:"Nustatyk kalbos dalį, giminę ir skaičių pagal žodžio formą."}
 ]}
 ];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -531,7 +544,14 @@ function pickFreshExercise(bankKey){
 }
 
 function makeSections(){
- return JSON.parse(JSON.stringify(templates));
+ const fresh = JSON.parse(JSON.stringify(templates));
+ fresh.forEach((group, si) => {
+   group.items = group.items.map((original, qi) => {
+     const replacement = pickFreshExercise(`${si}-${qi}`);
+     return replacement || original;
+   });
+ });
+ return fresh;
 }
 let sections=makeSections();
 let section=0,answers={},submitted=false;
@@ -554,34 +574,6 @@ function refreshHUD(){
 function coach(message,tone=""){
  const el=$("coachMessage");if(!el)return;
  el.className="coach-message"+(tone?" "+tone:"");el.textContent=message;
-}
-let toastTimer=null;
-let toastCount=0;
-function showToast(title,message,tone="success",icon="✦"){
- const box=$("toastNotice");if(!box)return;
- $("toastTitle").textContent=title;$("toastText").textContent=message;$("toastIcon").textContent=icon;
- box.className=" "+tone;
- requestAnimationFrame(()=>box.classList.add("show"));
- clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>box.classList.remove("show"),3200);
-}
-function notifyAnswer(si,qi){
- if(submitted)return;
- const q=sections[si]?.items[qi];if(!q)return;
- const k=key(si,qi);
- let filled=false;
- if(q.type==="text")filled=!!String(answers[k]||"").trim();
- else if(q.type==="choice")filled=answers[k]!==undefined;
- else if(q.type==="multi")filled=(answers[k]||[]).length>0;
- else if(q.type==="table")filled=q.rows.every((r,ri)=>r.slice(1).every((v,ci)=>!!answers[key(si,qi,ri)+"-"+ci]));
- else if(q.type==="drag")filled=q.cards.every((c,i)=>!!answers[k+"-"+i]);
- if(!filled)return;
- if(correct(q,si,qi)){
-  const lines=["Puikus atsakymas! Taip ir toliau!","Teisingai! Tavo žinios stiprėja.","Šaunuolis – šią užduotį įveikei!","Puikus tikslumas. Tęsk misiją!"];
-  showToast("Puikiai pildai!",lines[toastCount++%lines.length],"success","✓");
- }else{
-  showToast("Atsakymas užfiksuotas","Dar gali jį patobulinti. Pasinaudok užuomina ir patikrink dar kartą.","warning","↗");
- }
 }
 function key(si,qi,ri=""){return `${si}-${qi}${ri===""?"":"-"+ri}`}
 function norm(s){return String(s??"").toLocaleLowerCase("lt-LT").normalize("NFC").trim().replace(/[.!?]/g,"").replace(/\s+/g," ")}
@@ -620,7 +612,7 @@ function render(){
  }
  if(q.type==="table"){
  html+=`<div style="overflow-x:auto"><table><thead><tr><th>Žodis</th><th>Kalbos dalis</th><th>Giminė</th><th>Skaičius</th></tr></thead><tbody>`;
- q.rows.forEach((r,ri)=>{html+=`<tr><td>${r[0]}</td>${[["Daiktavardis","Būdvardis"],["Vyriškoji","Moteriškoji"],["Vienaskaita","Daugiskaita"]].map((opts,ci)=>{let kk=k+"-"+ri+"-"+ci;return `<td><select data-key="${kk}" ${submitted?'disabled':''}><option value="">Pasirink</option>${opts.map(o=>`<option ${answers[kk]===o?'selected':''}>${o}</option>`).join("")}</select></td>`}).join("")}</tr>`});
+ q.rows.forEach((r,ri)=>{html+=`<tr><td>${r[0]}</td>${[["Daiktavardis","Būdvardis","Veiksmažodis","Prieveiksmis"],["Vyriškoji","Moteriškoji","–"],["Vienaskaita","Daugiskaita","–"]].map((opts,ci)=>{let kk=k+"-"+ri+"-"+ci;return `<td><select data-key="${kk}" ${submitted?'disabled':''}><option value="">Pasirink</option>${opts.map(o=>`<option ${answers[kk]===o?'selected':''}>${o}</option>`).join("")}</select></td>`}).join("")}</tr>`});
  html+="</tbody></table></div>";
  }
  html+=`<details style="margin-top:10px"><summary class="small">Parodyti užuominą</summary><p class="small">${q.hint}</p></details>`;
@@ -633,22 +625,22 @@ function render(){
  });
  $("content").querySelectorAll("[data-zone]").forEach(zone=>{
    zone.addEventListener("dragover",e=>{if(!submitted)e.preventDefault();});
-   zone.addEventListener("drop",e=>{if(submitted)return;e.preventDefault();const i=Number(e.dataTransfer.getData("text/plain"));if(Number.isInteger(i)){const qi=Number(e.target.closest(".q")?.dataset.qindex);answers[key(section,qi)+"-"+i]=zone.dataset.zone;render();notifyAnswer(section,qi);}});
+   zone.addEventListener("drop",e=>{if(submitted)return;e.preventDefault();const i=Number(e.dataTransfer.getData("text/plain"));if(Number.isInteger(i)){const qi=Number(e.target.closest(".q")?.dataset.qindex);answers[key(section,qi)+"-"+i]=zone.dataset.zone;render();}});
  });
  $("content").querySelectorAll("[data-bank]").forEach(bank=>{
    bank.addEventListener("dragover",e=>{if(!submitted)e.preventDefault();});
-   bank.addEventListener("drop",e=>{if(submitted)return;e.preventDefault();const i=Number(e.dataTransfer.getData("text/plain"));if(Number.isInteger(i)){const qi=Number(e.target.closest(".q")?.dataset.qindex);delete answers[key(section,qi)+"-"+i];render();notifyAnswer(section,qi);}});
+   bank.addEventListener("drop",e=>{if(submitted)return;e.preventDefault();const i=Number(e.dataTransfer.getData("text/plain"));if(Number.isInteger(i)){const qi=Number(e.target.closest(".q")?.dataset.qindex);delete answers[key(section,qi)+"-"+i];render();}});
  });
  $("content").querySelectorAll("[data-reset-drag]").forEach(btn=>btn.addEventListener("click",()=>{const prefix=btn.dataset.resetDrag+"-";Object.keys(answers).filter(x=>x.startsWith(prefix)).forEach(x=>delete answers[x]);render();}));
- $("content").querySelectorAll("input[type=text]").forEach(el=>el.addEventListener("change",()=>{answers[el.dataset.key]=el.value;updateProgress();notifyAnswer(section,Number(el.closest(".q")?.dataset.qindex));}));
- $("content").querySelectorAll("select").forEach(el=>el.addEventListener("change",()=>{answers[el.dataset.key]=el.value;updateProgress();notifyAnswer(section,Number(el.closest(".q")?.dataset.qindex));}));
- $("content").querySelectorAll("input[type=radio]").forEach(el=>el.addEventListener("change",()=>{answers[el.name]=+el.value;updateProgress();notifyAnswer(section,Number(el.closest(".q")?.dataset.qindex));}));
- $("content").querySelectorAll("[data-multi]").forEach(el=>el.addEventListener("change",()=>{let k=el.dataset.multi,v=answers[k]||[];answers[k]=el.checked?[...v,el.value]:v.filter(x=>x!==el.value);updateProgress();notifyAnswer(section,Number(el.closest(".q")?.dataset.qindex));}));
+ $("content").querySelectorAll("input[type=text]").forEach(el=>el.addEventListener("change",()=>{answers[el.dataset.key]=el.value;updateProgress();}));
+ $("content").querySelectorAll("select").forEach(el=>el.addEventListener("change",()=>{answers[el.dataset.key]=el.value;updateProgress();}));
+ $("content").querySelectorAll("input[type=radio]").forEach(el=>el.addEventListener("change",()=>{answers[el.name]=+el.value;updateProgress();}));
+ $("content").querySelectorAll("[data-multi]").forEach(el=>el.addEventListener("change",()=>{let k=el.dataset.multi,v=answers[k]||[];answers[k]=el.checked?[...v,el.value]:v.filter(x=>x!==el.value);updateProgress();}));
  $("prev").disabled=section===0;
- $("next").style.display=section===3?"none":"inline-block";
- $("finish").style.display=section===3&&!submitted?"inline-block":"none";
- $("next").onclick=()=>{section=Math.min(3,section+1);render();showToast("Nauja mokymosi zona", "Puikiai judi pirmyn. Susitelk į kitą misiją!","info","➜");window.scrollTo(0,0)};
- $("prev").onclick=()=>{section=Math.max(0,section-1);render();showToast("Grįžai į ankstesnę zoną","Pakartojimas padeda žinioms įsitvirtinti.","info","↶");window.scrollTo(0,0)};
+ $("next").style.display=section===sections.length-1?"none":"inline-block";
+ $("finish").style.display=section===sections.length-1&&!submitted?"inline-block":"none";
+ $("next").onclick=()=>{section=Math.min(3,section+1);render();window.scrollTo(0,0)};
+ $("prev").onclick=()=>{section=Math.max(0,section-1);render();window.scrollTo(0,0)};
  $("finish").onclick=finish;
  updateProgress();
 }
@@ -730,7 +722,6 @@ function finish(){
  $("restart").onclick=()=>{answers={};submitted=false;section=0;sections=makeSections();$("results").hidden=true;render();window.scrollTo(0,0)};
  $("finish").style.display="none";
  coach(t.got===t.total?"Neįtikėtina! Tobulas bandymas – tu tikras kalbos asas!":pct>=75?"Labai gerai! Klaidų nedaug – pataisyk jas ir kilk dar aukščiau.":"Kiekvienas bandymas augina tavo XP. Peržiūrėk klaidas, pasitreniruok ir bandyk dar kartą! ",t.got===t.total?"good":pct>=75?"good":"warn");
- showToast(t.got===t.total?"Tobulas rezultatas!":pct>=75?"Puikiai padirbėta!":"Misija įveikta – metas pasitaisyti!",t.got===t.total?"Visi atsakymai teisingi. Tu tikras kalbos čempionas!":`Teisingai atsakyta ${t.got} iš ${t.total}. Peržiūrėk pažymėtas klaidas ir bandyk dar kartą.`,t.got===t.total?"success":pct>=75?"success":"warning",t.got===t.total?"🏆":"✦");
  refreshHUD();render();$("results").scrollIntoView({behavior:"smooth"});
 }
 refreshHUD();
