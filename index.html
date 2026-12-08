@@ -148,14 +148,213 @@ const variants={
   {q:"Kokiu linksniu pavartotas žodis PIEŠTUKU sakinyje „Rašau pieštuku“?",opts:["Naudininku","Galininku","Įnagininku","Vietininku"],a:2,hint:"Klausk: kuo?"}
  ]
 };
+
+// Žodžių bankai: kiekvienam naujam bandymui parenkami dar nenaudoti žodžiai.
+// Kai visas bankas panaudojamas, jo ciklas pradedamas iš naujo.
+const wordBanks={
+ diphthongs:["laivas","duona","peilis","puikus","pienas","kaimas","draugas","saulė","daina","laukas","teisė","zuikis","kuopa","skruostas","paukštis","liepa","kiaušinis","šeima","raitas","juosta"],
+ mixed:["rankas","kampas","keltas","linksmas","turgus","kalnas","tiltas","lankas","tempas","skamba","žingsnis","pirmas","varnas","sunkus","alkūnė","šalna","kirmėlė","bamba","sąrašas","samtis"],
+ devoicing:["dirbti","bėgti","sprogti","megzti","rūgti","augti","vogti","degti"],
+ voicing:["išbėgo","išgirdo","atbėgo","apgavo","uždengė","išdužo","išdrįso","užgavo"],
+ merging:["iššoko","iššaukė","užžėlė","iššlavė","užžiebė","iššifravo"]
+};
+const usedWordSets={};
+function freshWords(bank,count){
+ const pool=wordBanks[bank];
+ let used=usedWordSets[bank]||[];
+ let available=pool.filter(w=>!used.includes(w));
+ if(available.length<count){used=[];available=pool.slice();}
+ const chosen=[];
+ while(chosen.length<count && available.length){
+   const ix=Math.floor(Math.random()*available.length);
+   chosen.push(available.splice(ix,1)[0]);
+ }
+ usedWordSets[bank]=used.concat(chosen);
+ return chosen;
+}
+
+const exercisePools={
+ "0-0":[...variants.syllables,
+  {q:"Suskirstyk žodį VASARA skiemenimis.",a:"va-sa-ra",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį KALENDORIUS skiemenimis.",a:"ka-len-do-rius",hint:"Išgirsk keturis skiemenis."},
+  {q:"Suskirstyk žodį DRUGELIS skiemenimis.",a:"dru-ge-lis",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį SODELIS skiemenimis.",a:"so-de-lis",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį PELĖDA skiemenimis.",a:"pe-lė-da",hint:"Žodyje yra trys skiemenys."}],
+ "0-1":[
+  {q:"Suskirstyk žodį RUDUO skiemenimis.",a:"ru-duo",hint:"Žodyje yra du skiemenys."},
+  {q:"Suskirstyk žodį VAIKAI skiemenimis.",a:"vai-kai",hint:"Žodyje yra du skiemenys."},
+  {q:"Suskirstyk žodį PIEŠTUKAS skiemenimis.",a:"pieš-tu-kas",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį KELIONĖ skiemenimis.",a:"ke-lio-nė",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį PAVASARIS skiemenimis.",a:"pa-va-sa-ris",hint:"Žodyje yra keturi skiemenys."}],
+ "0-2":[
+  {q:"Suskirstyk žodį ŽUVĖDRA skiemenimis.",a:"žu-vė-dra",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį KREPŠININKAS skiemenimis.",a:"krep-ši-nin-kas",hint:"Žodyje yra keturi skiemenys."},
+  {q:"Suskirstyk žodį SVAJONĖ skiemenimis.",a:"sva-jo-nė",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį ŽAIDIMAS skiemenimis.",a:"žai-di-mas",hint:"Žodyje yra trys skiemenys."}],
+ "0-3":[
+  {q:"Pažymėk žodžius, kuriuose yra dvibalsis.",opts:["saulė","namas","kiaušinis","kėdė","laivas","tiltas","duona"],a:["saulė","kiaušinis","laivas","duona"],hint:"Dvibalsiai: ai, au, ei, ui, ie, uo."},
+  {q:"Pažymėk žodžius, kuriuose yra dvibalsis.",opts:["pieva","katė","traukinys","vilkas","uoga","peilis","medis"],a:["pieva","traukinys","uoga","peilis"],hint:"Dvibalsis – du balsiai viename skiemenyje."},
+  {q:"Pažymėk žodžius, kuriuose yra dvibalsis.",opts:["vaikas","sodas","juosta","lapas","puodas","knyga","šeima"],a:["vaikas","juosta","puodas","šeima"],hint:"Ieškok ai, au, ei, ui, ie arba uo."}],
+ "0-4":[
+  {q:"Pažymėk žodžius, kuriuose yra mišrusis dvigarsis.",opts:["kalnas","saulė","tamsa","duona","tiltas","mama"],a:["kalnas","tamsa","tiltas"],hint:"Mišrusis dvigarsis – balsis kartu su l, m, n arba r."},
+  {q:"Pažymėk žodžius, kuriuose yra mišrusis dvigarsis.",opts:["kampas","peilis","rankovė","keltas","uoga","šimtas"],a:["kampas","rankovė","keltas","šimtas"],hint:"Ieškok balsio ir l, m, n arba r junginio."},
+  {q:"Pažymėk žodžius, kuriuose yra mišrusis dvigarsis.",opts:["turgus","puikus","šalmas","duona","langas","kėdė"],a:["turgus","šalmas","langas"],hint:"Mišrieji dvigarsiai: al, am, an, ar ir jų kiti junginiai."}],
+ "0-7":[
+  {q:"Kiek raidžių ir garsų turi žodis LAPAS? Atsakyk formatu „X raidės, Y garsai“.",a:"5 raidės, 5 garsai",hint:"Suskaičiuok raides ir garsus atskirai."},
+  {q:"Kiek raidžių ir garsų turi žodis RASA? Atsakyk formatu „X raidės, Y garsai“.",a:"4 raidės, 4 garsai",hint:"Kiekvieną parašytą raidę ir ištartą garsą skaičiuok atskirai."},
+  {q:"Kiek raidžių ir garsų turi žodis SAULĖ? Atsakyk formatu „X raidės, Y garsai“.",a:"5 raidės, 5 garsai",hint:"Atkreipk dėmesį į dvibalsį."},
+  {q:"Kiek raidžių ir garsų turi žodis RYTAS? Atsakyk formatu „X raidės, Y garsai“.",a:"5 raidės, 5 garsai",hint:"Suskaičiuok visas raides ir garsus."},
+  {q:"Kiek raidžių ir garsų turi žodis PUŠIS? Atsakyk formatu „X raidės, Y garsai“.",a:"5 raidės, 5 garsai",hint:"Suskaičiuok visas raides ir garsus."}],
+ "0-8":[
+  {q:"Kiek raidžių ir garsų turi žodis NAMAS? Atsakyk formatu „X raidės, Y garsai“.",a:"5 raidės, 5 garsai",hint:"Suskaičiuok raides ir garsus atskirai."},
+  {q:"Kiek raidžių ir garsų turi žodis LAPĖ? Atsakyk formatu „X raidės, Y garsai“.",a:"4 raidės, 4 garsai",hint:"Suskaičiuok visas raides ir garsus."},
+  {q:"Kiek raidžių ir garsų turi žodis VĖJAS? Atsakyk formatu „X raidės, Y garsai“.",a:"5 raidės, 5 garsai",hint:"Suskaičiuok visas raides ir garsus."},
+  {q:"Kiek raidžių ir garsų turi žodis KATĖ? Atsakyk formatu „X raidės, Y garsai“.",a:"4 raidės, 4 garsai",hint:"Suskaičiuok visas raides ir garsus."}],
+ "0-9":[
+  {q:"Kas yra dvibalsis?",opts:["Du balsiai, tariami viename skiemenyje","Du priebalsiai greta","Balsis ir priebalsis"],a:0,hint:"Pavyzdžiai: ai, au, ie, uo."},
+  {q:"Kuris teiginys apie dvibalsį teisingas?",opts:["Jį sudaro du balsiai viename skiemenyje","Jį sudaro du priebalsiai","Jis visada yra dviejuose skiemenyse"],a:0,hint:"Prisimink dvibalsių pavyzdžius: ai, au, ei, ui, ie, uo."}],
+ "0-10":[
+  {q:"Kas vyksta žodyje MEGZTI (z prieš t)?",opts:["Suduslėjimas","Suskardėjimas","Susiliejimas"],a:0,hint:"Skardusis priebalsis prieš duslųjį tariamas dusliau."},
+  {q:"Kas vyksta žodyje AUGTI (g prieš t)?",opts:["Suduslėjimas","Suskardėjimas","Susiliejimas"],a:0,hint:"Skardusis priebalsis prieš duslųjį."},
+  {q:"Kas vyksta žodyje VOGTI (g prieš t)?",opts:["Suduslėjimas","Suskardėjimas","Susiliejimas"],a:0,hint:"Skardusis priebalsis prieš duslųjį."}],
+ "0-11":[
+  {q:"Kas vyksta žodyje IŠGIRDO (š prieš g)?",opts:["Suduslėjimas","Suskardėjimas","Susiliejimas"],a:1,hint:"Duslusis priebalsis prieš skardųjį."},
+  {q:"Kas vyksta žodyje UŽGAVO (ž prieš g)?",opts:["Suduslėjimas","Suskardėjimas","Susiliejimas"],a:1,hint:"Duslusis priebalsis prieš skardųjį."},
+  {q:"Kas vyksta žodyje ATBĖGO (t prieš b)?",opts:["Suduslėjimas","Suskardėjimas","Susiliejimas"],a:1,hint:"Duslusis priebalsis prieš skardųjį."}],
+ "0-12":[
+  {q:"Kas nutinka žodyje IŠŠOKO, kai susiduria š + š?",opts:["Jie susilieja tariant","Vienas tampa balsiu","Jie tariami kaip du atskiri skiemenys"],a:0,hint:"Du vienodi priebalsiai tariami kaip vienas ilgesnis garsas."},
+  {q:"Kas vyksta žodyje UŽŽĖLĖ, kai susiduria ž + ž?",opts:["Suduslėjimas","Susiliejimas","Suskardėjimas"],a:1,hint:"Greta susiduria du vienodi priebalsiai."}],
+ "1-0":[...variants.roots,
+  {q:"Parašyk žodžio MOKINUKAS šaknį.",a:"mok",hint:"Palygink: mokyti, mokinys, mokykla."},
+  {q:"Parašyk žodžio MIŠKELIS šaknį.",a:"mišk",hint:"Palygink: miškas, miškelis."},
+  {q:"Parašyk žodžio VANDENYNAS šaknį.",a:"vanden",hint:"Palygink su žodžiu vanduo."},
+  {q:"Parašyk žodžio DAINININKAS šaknį.",a:"dain",hint:"Palygink: daina, dainuoti."}],
+ "1-1":[
+  {q:"Parašyk žodžio SODELIS šaknį.",a:"sod",hint:"Palygink: sodas, sodelis."},
+  {q:"Parašyk žodžio KNYGELĖ šaknį.",a:"knyg",hint:"Palygink: knyga, knygelė."},
+  {q:"Parašyk žodžio ŽIRNELIS šaknį.",a:"žirn",hint:"Palygink: žirnis, žirnelis."},
+  {q:"Parašyk žodžio VĖJELIS šaknį.",a:"vėj",hint:"Palygink: vėjas, vėjelis."}],
+ "1-2":[
+  {q:"Koks yra žodžio PARAŠĖ priešdėlis?",opts:["pa-","raš-","-ė"],a:0,hint:"Priešdėlis eina prieš šaknį."},
+  {q:"Koks yra žodžio IŠSKRIDO priešdėlis?",opts:["iš-","skrid-","-o"],a:0,hint:"Priešdėlis yra prieš šaknį."},
+  {q:"Koks yra žodžio ATNEŠĖ priešdėlis?",opts:["at-","neš-","-ė"],a:0,hint:"Priešdėlis eina prieš šaknį."}],
+ "1-3":[...variants.suffix,
+  {q:"Kokia yra žodžio VAIKELIS priesaga?",opts:["vaik-","-el-","-is"],a:1,hint:"Priesaga eina po šaknies ir prieš galūnę."},
+  {q:"Kokia yra žodžio GĖLYNAS priesaga?",opts:["gėl-","-yn-","-as"],a:1,hint:"Ieškok dalies tarp šaknies ir galūnės."}],
+ "1-4":[
+  {q:"Įrašyk žodžio VAIKELIS kamieną (be galūnės).",a:"vaikel",hint:"Kamienas – žodžio dalis be galūnės."},
+  {q:"Įrašyk žodžio GĖLYNAS kamieną (be galūnės).",a:"gėlyn",hint:"Pašalink galūnę."},
+  {q:"Įrašyk žodžio SODELIS kamieną (be galūnės).",a:"sodel",hint:"Kamienas yra žodžio dalis be galūnės."}],
+ "1-5":[
+  {q:"Kuri žodžio dalis yra pagrindinė giminiškiems žodžiams?",opts:["Šaknis","Priešdėlis","Galūnė"],a:0,hint:"Ji bendra giminiškiems žodžiams."},
+  {q:"Kuri žodžio dalis turi pagrindinę žodžio reikšmę?",opts:["Galūnė","Šaknis","Priesaga"],a:1,hint:"Ji išlieka giminiškuose žodžiuose."}],
+ "1-6":[
+  {q:"Sudaryk sudurtinį žodį: SAULĖ + GRĄŽA.",a:"saulėgrąža",hint:"Sujunk dvi šaknis į vieną žodį."},
+  {q:"Sudaryk sudurtinį žodį: MEDIS + KIRTYS.",a:"medkirtys",hint:"Sujunk dvi šaknis į vieną žodį."},
+  {q:"Sudaryk sudurtinį žodį: ŽEMĖ + DIRBYS.",a:"žemdirbys",hint:"Pirmoji šaknis sutrumpėja: žem- + dirbys."},
+  {q:"Sudaryk sudurtinį žodį: VANDUO + VAMZDIS.",a:"vandentiekis",hint:"Tai žodis, sudarytas iš dviejų šaknų."}],
+ "1-7":[
+  {q:"Sudaryk sudurtinį žodį: MEDIS + KIRTYS.",a:"medkirtis",hint:"Pirmoji šaknis sutrumpėja: med- + kirtis."},
+  {q:"Sudaryk sudurtinį žodį: ŽEMĖ + ŪKIS.",a:"žemėsūkis",hint:"Sujunk du žodžius į vieną sudurtinį žodį."},
+  {q:"Sudaryk sudurtinį žodį: GELEŽIS + KELIAS.",a:"geležinkelis",hint:"Sujunk dvi šaknis į vieną žodį."}],
+ "1-8":[
+  {q:"Pažymėk sudurtinius žodžius.",opts:["medkirtis","gėlytė","vandentiekis","saulėgrąža","namelis"],a:["medkirtis","vandentiekis","saulėgrąža"],hint:"Sudurtinis žodis turi dvi šaknis."},
+  {q:"Pažymėk sudurtinius žodžius.",opts:["žemdirbys","miškelis","kelrodis","knygelė","rankšluostis"],a:["žemdirbys","kelrodis","rankšluostis"],hint:"Ieškok žodžių, sudarytų iš dviejų šaknų."}],
+ "2-0":[
+  {q:"Kuri kalbos dalis atsako į klausimą KAS?",opts:["Daiktavardis","Būdvardis","Veiksmažodis"],a:0,hint:"Pavyzdžiai: knyga, stalas, mokinys."},
+  {q:"Kuri kalbos dalis pavadina žmogų, daiktą ar reiškinį?",opts:["Veiksmažodis","Daiktavardis","Būdvardis"],a:1,hint:"Daiktavardis atsako į klausimą kas?"},
+  {q:"Kuri kalbos dalis atsako į klausimą KAS YRA?",opts:["Būdvardis","Daiktavardis","Prieveiksmis"],a:1,hint:"Pavyzdžiai: medis, mokytojas, lietus."}],
+ "2-1":[
+  {q:"Kuri kalbos dalis atsako į klausimus KOKS? KOKIA?",opts:["Daiktavardis","Būdvardis","Veiksmažodis"],a:1,hint:"Būdvardis nusako ypatybę."},
+  {q:"Kuri kalbos dalis apibūdina daiktą?",opts:["Būdvardis","Veiksmažodis","Daiktavardis"],a:0,hint:"Pavyzdžiai: gražus, žalia, aukštas."}],
+ "2-2":[
+  {q:"Pažymėk visus veiksmažodžius.",opts:["skaito","žalias","bėga","namas","dainuoja","piešia"],a:["skaito","bėga","dainuoja","piešia"],hint:"Veiksmažodis reiškia veiksmą."},
+  {q:"Pažymėk visus veiksmažodžius.",opts:["plaukia","linksmas","miega","stalas","žaidžia","auga"],a:["plaukia","miega","žaidžia","auga"],hint:"Ieškok veiksmą reiškiančių žodžių."}],
+ "2-3":[
+  {q:"Pažymėk visus daiktavardžius.",opts:["miestas","greitai","upė","mėlynas","berniukas","bėga"],a:["miestas","upė","berniukas"],hint:"Daiktavardis pavadina daiktą, asmenį ar reiškinį."},
+  {q:"Pažymėk visus daiktavardžius.",opts:["mokytoja","linksmai","miškas","šiltas","katė","dainuoja"],a:["mokytoja","miškas","katė"],hint:"Ieškok asmenų, daiktų ar reiškinių pavadinimų."}],
+ "2-4":[...variants.inflections,
+  {q:"Įrašyk tinkamą žodį: GRAŽ__ NAMAS.",a:"gražus",hint:"Namas – vyriškoji giminė, vienaskaita."},
+  {q:"Įrašyk tinkamą žodį: ŠVIEŽ__ UOGOS.",a:"šviežios",hint:"Uogos – moteriškoji giminė, daugiskaita."}],
+ "2-5":[
+  {q:"Įrašyk tinkamą žodį: MAŽ__ MERGAITĖ.",a:"maža",hint:"Mergaitė – moteriškoji giminė, vienaskaita."},
+  {q:"Įrašyk tinkamą žodį: ŽAL__ LAPAI.",a:"žali",hint:"Lapai – vyriškoji giminė, daugiskaita."},
+  {q:"Įrašyk tinkamą žodį: AUKŠT__ MEDIS.",a:"aukštas",hint:"Medis – vyriškoji giminė, vienaskaita."}],
+ "2-6":[
+  {q:"Įrašyk tinkamą žodį: RAUDON__ GĖLĖS.",a:"raudonos",hint:"Gėlės – moteriškoji giminė, daugiskaita."},
+  {q:"Įrašyk tinkamą žodį: GRAŽ__ NAMAI.",a:"gražūs",hint:"Namai – vyriškoji giminė, daugiskaita."},
+  {q:"Įrašyk tinkamą žodį: ŠILT__ VASARA.",a:"šilta",hint:"Vasara – moteriškoji giminė, vienaskaita."}],
+ "2-7":[
+  {q:"Įrašyk tinkamą žodį: ĮDOM__ PASAKA.",a:"įdomi",hint:"Pasaka – moteriškoji giminė, vienaskaita."},
+  {q:"Įrašyk tinkamą žodį: MĖLYN__ DANGUS.",a:"mėlynas",hint:"Dangus – vyriškoji giminė, vienaskaita."},
+  {q:"Įrašyk tinkamą žodį: BALTI__ DEBESYS.",a:"balti",hint:"Debesys – vyriškoji giminė, daugiskaita."}],
+ "2-8":[
+  {q:"Kokiu linksniu atsakoma į klausimą KAM?",opts:["Vardininku","Naudininku","Kilmininku","Galininku"],a:1,hint:"Klausk: kam?"},
+  {q:"Kokiu linksniu atsakoma į klausimą KUO?",opts:["Įnagininku","Vietininku","Vardininku","Kilmininku"],a:0,hint:"Klausk: kuo?"},
+  {q:"Kokiu linksniu atsakoma į klausimą KUR?",opts:["Vardininku","Galininku","Vietininku","Naudininku"],a:2,hint:"Klausk: kur?"}],
+ "2-9":[
+  {q:"Kokiu linksniu atsakoma į klausimą KO?",opts:["Kilmininku","Galininku","Naudininku","Vietininku"],a:0,hint:"Klausk: ko?"},
+  {q:"Kokiu linksniu atsakoma į klausimą KĄ?",opts:["Vardininku","Galininku","Įnagininku","Kilmininku"],a:1,hint:"Klausk: ką?"},
+  {q:"Kokiu linksniu atsakoma į klausimą KUR?",opts:["Vietininku","Naudininku","Kilmininku","Įnagininku"],a:0,hint:"Klausk: kur?"}],
+ "2-10":[...variants.cases,
+  {q:"Kokiu linksniu pavartotas žodis MIŠKE sakinyje „Vaikai vaikšto miške“?",opts:["Vardininku","Kilmininku","Vietininku","Įnagininku"],a:2,hint:"Klausk: kur?"},
+  {q:"Kokiu linksniu pavartotas žodis MAMAI sakinyje „Padovanojau mamai gėlę“?",opts:["Naudininku","Galininku","Vietininku","Kilmininku"],a:0,hint:"Klausk: kam?"},
+  {q:"Kokiu linksniu pavartotas žodis KAMUOLĮ sakinyje „Matau kamuolį“?",opts:["Galininku","Kilmininku","Vardininku","Įnagininku"],a:0,hint:"Klausk: ką?"}],
+ "2-11":[
+  {q:"Kokiu linksniu pavartotas žodis PIEŠTUKU sakinyje „Piešiu pieštuku“?",opts:["Įnagininku","Naudininku","Vietininku","Galininku"],a:0,hint:"Klausk: kuo?"},
+  {q:"Kokiu linksniu pavartotas žodis SESERIAI sakinyje „Paskambinau seseriai“?",opts:["Kilmininku","Naudininku","Vardininku","Galininku"],a:1,hint:"Klausk: kam?"},
+  {q:"Kokiu linksniu pavartotas žodis SODO sakinyje „Kvapas iš sodo“?",opts:["Kilmininku","Vardininku","Įnagininku","Vietininku"],a:0,hint:"Klausk: ko?"}],
+ "2-12":[
+  {type:"table",q:"Užpildyk lentelę: pasirink kalbos dalį, giminę ir skaičių.",rows:[["kėdė","Daiktavardis","Moteriškoji","Vienaskaita"],["aukštas","Būdvardis","Vyriškoji","Vienaskaita"],["žvaigždės","Daiktavardis","Moteriškoji","Daugiskaita"],["šiltos","Būdvardis","Moteriškoji","Daugiskaita"]],hint:"Daiktavardžiai ir būdvardžiai turi giminę bei skaičių."},
+  {type:"table",q:"Užpildyk lentelę: nustatyk žodžių kalbos dalį, giminę ir skaičių.",rows:[["medžiai","Daiktavardis","Vyriškoji","Daugiskaita"],["žalias","Būdvardis","Vyriškoji","Vienaskaita"],["upė","Daiktavardis","Moteriškoji","Vienaskaita"],["gražios","Būdvardis","Moteriškoji","Daugiskaita"]],hint:"Atkreipk dėmesį į žodžio galūnę ir reikšmę."}],
+ "3-0":[
+  {q:"Suskirstyk žodį DRUGELIS skiemenimis.",a:"dru-ge-lis",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį VASARA skiemenimis.",a:"va-sa-ra",hint:"Žodyje yra trys skiemenys."},
+  {q:"Suskirstyk žodį PIEŠTUKAS skiemenimis.",a:"pieš-tu-kas",hint:"Žodyje yra trys skiemenys."}],
+ "3-1":[
+  {q:"Kuris žodis turi mišrųjį dvigarsį?",opts:["Saulė","Lankas","Duona"],a:1,hint:"Ieškok balsio ir l, m, n arba r junginio."},
+  {q:"Kuris žodis turi dvibalsį?",opts:["Kampas","Laivas","Vilkas"],a:1,hint:"Ieškok dviejų balsių viename skiemenyje."},
+  {q:"Kuris žodis turi mišrųjį dvigarsį?",opts:["Peilis","Keltas","Pienas"],a:1,hint:"Ieškok balsio ir sonanto junginio."}],
+ "3-2":[...variants.roots],
+ "3-3":[
+  {q:"Kokia kalbos dalis yra žodis GREITAI?",opts:["Daiktavardis","Prieveiksmis","Būdvardis","Veiksmažodis"],a:1,hint:"Prieveiksmis dažnai atsako į klausimą kaip?"},
+  {q:"Kokia kalbos dalis yra žodis GRAŽUS?",opts:["Būdvardis","Daiktavardis","Prieveiksmis","Veiksmažodis"],a:0,hint:"Būdvardis atsako į klausimą koks?"},
+  {q:"Kokia kalbos dalis yra žodis BĖGA?",opts:["Veiksmažodis","Daiktavardis","Būdvardis","Prieveiksmis"],a:0,hint:"Veiksmažodis reiškia veiksmą."}],
+ "3-4":[
+  {q:"Pažymėk visus būdvardžius.",opts:["švelnus","bėga","geltonas","knyga","linksma"],a:["švelnus","geltonas","linksma"],hint:"Būdvardžiai nusako daikto ypatybę."},
+  {q:"Pažymėk visus būdvardžius.",opts:["šaltas","skaito","aukšta","upė","minkštas"],a:["šaltas","aukšta","minkštas"],hint:"Ieškok žodžių, kurie nusako ypatybę."}]
+}
+;
+const usedExerciseChoices={};
+function pickFreshExercise(bankKey){
+ const pool=exercisePools[bankKey];
+ if(!pool || !pool.length) return null;
+ let used=usedExerciseChoices[bankKey]||[];
+ let remaining=pool.filter((_,i)=>!used.includes(i));
+ if(!remaining.length){used=[];remaining=pool.map((_,i)=>i);}
+ const chosen=remaining[Math.floor(Math.random()*remaining.length)];
+ usedExerciseChoices[bankKey]=used.concat(chosen);
+ return JSON.parse(JSON.stringify(pool[chosen]));
+}
+
 function makeSections(){
  const s=JSON.parse(JSON.stringify(templates));
- const syll=pick(variants.syllables); s[0].items[0]={type:"text",...syll};
- const root=pick(variants.roots); s[1].items[0]={type:"text",...root};
- const suff=pick(variants.suffix); s[1].items[3]={type:"choice",...suff};
- const inf=pick(variants.inflections); s[2].items[4]={type:"text",...inf};
- const kase=pick(variants.cases); s[2].items[10]={type:"choice",...kase};
- // Atsitiktinai parenkami ir nauji pratimai iš platesnių žodžių rinkinių.
+ // Kiekvienas įprastas klausimas parenkamas iš atskiro teminio banko.
+ Object.keys(exercisePools).forEach(k=>{
+   const [si,qi]=k.split("-").map(Number);
+   const item=pickFreshExercise(k);
+   if(item) s[si].items[qi]={...s[si].items[qi],...item};
+ });
+ // Kai kuriems pratimams, kurių bankai papildyti seniau, taip pat taikomas nesikartojantis parinkimas.
+ // Kiekvieną kartą sudaromi nauji kortelių rinkiniai iš platesnių žodžių bankų.
+ const dip=freshWords("diphthongs",5).map(w=>[w,"dvibalsiai"]);
+ const mix=freshWords("mixed",5).map(w=>[w,"misrieji"]);
+ s[0].items.find(q=>q.type==="drag" && q.cards.some(c=>c[1]==="dvibalsiai")).cards=[...dip,...mix];
+ const dev=freshWords("devoicing",3).map(w=>[w,"sudusle"]);
+ const voi=freshWords("voicing",3).map(w=>[w,"suskarde"]);
+ const mer=freshWords("merging",3).map(w=>[w,"susiliejo"]);
+ const consonantTask=s[0].items.find(q=>q.type==="drag" && q.cards.some(c=>c[1]==="sudusle"));
+ if(consonantTask)consonantTask.cards=[...dev,...voi,...mer];
  return s;
 }
 let sections=makeSections();
